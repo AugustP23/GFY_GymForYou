@@ -1,0 +1,48 @@
+﻿@model GFY_GymForYou.Models.DTOs.TrainerTimeSlotDTO
+
+<div class="modal fade" id="bookingDetailsModal" tabindex="-1" aria-labelledby="bookingDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="bookingDetailsModalLabel">Booking Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @if (!string.IsNullOrEmpty(ViewBag.Error))
+                {
+                    <div class="alert alert-danger">@ViewBag.Error</div>
+                }
+                else if (Model.Booking != null)
+                {
+                    <div id="booking-details-content">
+                        @* <p><strong>Booking ID:</strong> @Model.Booking.ID</p> *@
+                        @* <p><strong>Account ID:</strong> @Model.Booking.AccountID</p> *@
+                        @* <p><strong>Trainer ID:</strong> @Model.Booking.TrainerID</p> *@
+                        <p><strong>Full Name:</strong> @Model.Booking.Fullname</p>
+                        <p><strong>Email:</strong> @Model.Booking.Mail</p>
+                        <p><strong>Phone:</strong> @Model.Booking.Phone</p>
+                        <p><strong>Slot Date:</strong> @(Model.Booking.SlotDate.HasValue ? Model.Booking.SlotDate.Value.ToString("dd/MM/yyyy") : "N/A")</p>
+                        <p><strong>Day:</strong> @Model.Booking.DayOfWeekVi</p>
+                        <p><strong>Time Range:</strong> @Model.Booking.TimeRange</p>
+                        <p><strong>Duration:</strong> @Model.Booking.DurationMinutes minutes</p>
+                        @* <p><strong>Time Slot ID:</strong> @Model.Booking.TimeSlotID</p> *@
+                        @* <p><strong>Status:</strong> @Model.Booking.Status</p> *@
+
+                        
+                       
+                        
+                        @* <p><strong>Slot Date String:</strong> @Model.Booking.SlotDateString</p> *@
+                        
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">No booking details available for this slot.</div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

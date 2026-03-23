@@ -1,0 +1,352 @@
+﻿@model GFY_GymForYou.Models.DTOs.TrainerDTO
+
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Trainer Details";
+    Layout = "~/Views/Shared/_ViewAdmin.cshtml";
+
+    var userJson = Context.Session.GetString("UserInfo");
+    var user = string.IsNullOrEmpty(userJson)
+        ? null
+        : System.Text.Json.JsonSerializer.Deserialize<GFY_GymForYou.Models.DTOs.AccountDTO>(userJson);
+    var avatar = user?.Img ?? "Main_Avatar.jpg";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<head>
+    <!-- Bootstrap CSS CDN -->
+    <meta charset="utf-8">
+    <title>Dashboard - Admin GymForYou</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="~/img/logo/favicon_1.png" rel="icon">
+
+
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/admin/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~admin/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="~/admin/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="~/admin/css/style.css" rel="stylesheet">
+
+</head>
+
+<style>
+    /* trainer-details: Root container for the trainer details section */
+    .trainer-details {
+        padding: 2rem 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* alert: Notification message styling */
+    .alert {
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* card: Main card container for trainer details */
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    /* card-header: Header section of the card */
+    .card-header {
+        background: linear-gradient(90deg, #007bff 0%, #00c4ff 100%);
+        color: #fff;
+        border-bottom: none;
+        padding: 1.5rem;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+
+        .card-header h4 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+    /* card-body: Main content section of the card */
+    .card-body {
+        padding: 2rem;
+    }
+
+    /* img-fluid: Trainer image styling */
+    .img-fluid {
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+        .img-fluid:hover {
+            transform: scale(1.05);
+        }
+
+    /* dl.row dt, dd: Definition list styling for trainer details */
+    dl.row dt {
+        font-weight: 500;
+        color: #2c3e50;
+    }
+
+    dl.row dd {
+        color: #34495e;
+        word-wrap: break-word;
+    }
+
+    /* card-footer: Footer section of the card */
+    .card-footer {
+        background: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+        padding: 1rem;
+        border-bottom-left-radius: 12px;
+        border-bottom-right-radius: 12px;
+    }
+
+    /* btn-secondary: Back button styling */
+    .btn-secondary {
+        background-color: #6c757d;
+        color: #fff;
+        border-radius: 20px;
+        padding: 0.5rem 1.2rem;
+        transition: all 0.3s ease;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+    /* Media queries for responsive design */
+    @@media (max-width: 768px) {
+        .card-header h4 {
+            font-size: 1.25rem;
+        }
+
+        .card-body {
+            padding: 1rem;
+        }
+
+        dl.row dt,
+        dl.row dd {
+            font-size: 0.9rem;
+        }
+    }
+</style>
+
+<div class="content">
+    <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+        <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+            <h2 class="text-primary mb-0"><i class="fa fa-user-edit"></i></h2>
+        </a>
+        <a href="#" class="sidebar-toggler flex-shrink-0">
+            <i class="fa fa-bars"></i>
+        </a>
+        <form class="d-none d-md-flex ms-4">
+            <input class="form-control bg-dark border-0" type="search" placeholder="Search">
+        </form>
+        <div class="navbar-nav align-items-center ms-auto">
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fa fa-envelope me-lg-2"></i>
+                    <span class="d-none d-lg-inline-flex">Message</span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                    <a href="#" class="dropdown-item">
+                        <div class="d-flex align-items-center">
+                            <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                            <div class="ms-2">
+                                <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                <small>15 minutes ago</small>
+                            </div>
+                        </div>
+                    </a>
+                    <hr class="dropdown-divider">
+                    <a href="#" class="dropdown-item">
+                        <div class="d-flex align-items-center">
+                            <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                            <div class="ms-2">
+                                <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                <small>15 minutes ago</small>
+                            </div>
+                        </div>
+                    </a>
+                    <hr class="dropdown-divider">
+                    <a href="#" class="dropdown-item">
+                        <div class="d-flex align-items-center">
+                            <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                            <div class="ms-2">
+                                <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                <small>15 minutes ago</small>
+                            </div>
+                        </div>
+                    </a>
+                    <hr class="dropdown-divider">
+                    <a href="#" class="dropdown-item text-center">See all message</a>
+                </div>
+            </div>
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fa fa-bell me-lg-2"></i>
+                    <span class="d-none d-lg-inline-flex">Notificatin</span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                    <a href="#" class="dropdown-item">
+                        <h6 class="fw-normal mb-0">Profile updated</h6>
+                        <small>15 minutes ago</small>
+                    </a>
+                    <hr class="dropdown-divider">
+                    <a href="#" class="dropdown-item">
+                        <h6 class="fw-normal mb-0">New user added</h6>
+                        <small>15 minutes ago</small>
+                    </a>
+                    <hr class="dropdown-divider">
+                    <a href="#" class="dropdown-item">
+                        <h6 class="fw-normal mb-0">Password changed</h6>
+                        <small>15 minutes ago</small>
+                    </a>
+                    <hr class="dropdown-divider">
+                    <a href="#" class="dropdown-item text-center">See all notifications</a>
+                </div>
+            </div>
+            <div class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                    <img class="rounded-circle me-lg-2" src="@Url.Content($"~/uploads/{avatar}")"
+                         alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                    <span class="d-none d-lg-inline-flex">@user?.Fullname</span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                    <a href="/Home/Index" class="dropdown-item">Home</a>
+                    <a href="/Profile/Details" class="dropdown-item">My Profile</a>
+                    <a href="#" class="dropdown-item">Settings</a>
+                    <form action="/Authentication/Logout" method="get" style="margin: 0; padding: 0;">
+                        <button type="submit" class="dropdown-item text-danger">
+                            <i class="fa fa-sign-out-alt"></i>
+                            <span>Log Out</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div class="trainer-details">
+        <div class="container">
+            <h2>Trainer Details</h2>
+
+            @if (ViewBag.Message != null)
+            {
+                <div style="display:none" class="alert alert-@(ViewBag.MessageType == "success" ? "success" : "danger")" role="alert">
+                    @ViewBag.Message
+                </div>
+            }
+
+            @if (Model == null || Model.ID == 0)
+            {
+                <p>No trainer information available.</p>
+            }
+            else
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h4>@Model.Name</h4>
+                    </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                        {
+                            <img src="@Model.AvatarUrl" alt="@Model.Name" class="img-fluid mb-3" style="max-width: 300px;" />
+                        }
+                        else
+                        {
+                            <p>No image available.</p>
+                        }
+                        <dl class="row">
+
+
+                            <dt class="col-sm-3">Name</dt>
+                            <dd class="col-sm-9">@Model.Name</dd>
+
+                            <dt class="col-sm-3">Full Name</dt>
+                            <dd class="col-sm-9">@Model.AccountFullname</dd>
+                            <dt class="col-sm-3">Experience</dt>
+                            <dd class="col-sm-9">@Model.Experience</dd>
+                            <dt class="col-sm-3">Trainer Type</dt>
+                            <dd class="col-sm-9">@Model.CategoryPT</dd>
+                            <dt class="col-sm-3">Status</dt>
+                            <dd class="col-sm-9">@Model.Status</dd>
+                            <dt class="col-sm-3">Created Date</dt>
+                            <dd class="col-sm-9">@Model.CreateDate.ToString("dd/MM/yyyy")</dd>
+                            <dt class="col-sm-3">Email</dt>
+                            <dd class="col-sm-9">@Model.Mail</dd>
+                            <dt class="col-sm-3">Phone</dt>
+                            <dd class="col-sm-9">@Model.Phone</dd>
+                            <dt class="col-sm-3">Biography</dt>
+                            <dd class="col-sm-9">@Model.Bio</dd>
+                            <dt class="col-sm-3">Height (cm)</dt>
+                            <dd class="col-sm-9">@Model.Height</dd>
+                            <dt class="col-sm-3">Weight (kg)</dt>
+                            <dd class="col-sm-9">@Model.Weight</dd>
+                            <dt class="col-sm-3">Achievements</dt>
+                            <dd class="col-sm-9">
+                                @if (Model.Achievements != null && Model.Achievements.Any())
+                                {
+                                    <ul class="list-unstyled">
+                                        @foreach (var achievement in Model.Achievements)
+                                        {
+                                            <li>@achievement</li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <span>No achievements.</span>
+                                }
+                            </dd>
+                            <dt class="col-sm-3">Date of Birth</dt>
+                            <dd class="col-sm-9">@(Model.Birthday?.ToString("dd/MM/yyyy") ?? "Not available")</dd>
+                            <dt class="col-sm-3">Age</dt>
+                            <dd class="col-sm-9">@(Model.Age?.ToString() ?? "Not available")</dd>
+                        </dl>
+                    </div>
+                    <div class="card-footer">
+                        <a asp-action="IndexTrainer" asp-controller="Dashboard" class="btn btn-secondary">Back to List</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        function confirmDelete(name) {
+            return confirm(`Are you sure you want to delete trainer ${name}?`);
+        }
+    </script>
+}

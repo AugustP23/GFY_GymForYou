@@ -1,0 +1,334 @@
+﻿@{
+    ViewData["Title"] = "Earning";
+    Layout = "~/Views/Shared/_ViewTrainer.cshtml";
+
+    // Lấy năm và tháng từ ViewBag
+    int year = ViewBag.Year ?? DateTime.Now.Year; // Mặc định là năm hiện tại (2025)
+    int month = ViewBag.Month ?? DateTime.Now.Month; // Mặc định là tháng hiện tại (5)
+
+    // Lấy doanh thu của tháng được chọn
+    var monthlyEarnings = ViewBag.MonthlyEarnings as Dictionary<int, double>;
+    double earningsThisMonth = monthlyEarnings != null && monthlyEarnings.ContainsKey(month) ? monthlyEarnings[month] : 0.0;
+
+    var userJson = Context.Session.GetString("UserInfo");
+    var user = string.IsNullOrEmpty(userJson)
+        ? null
+        : System.Text.Json.JsonSerializer.Deserialize<GFY_GymForYou.Models.DTOs.AccountDTO>(userJson);
+    var avatar = user?.Img ?? "Main_Avatar.jpg";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sales Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="~/img/logo/favicon_1.png" rel="icon">
+
+
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/admin/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~/admin/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="~/admin/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="~/admin/css/style.css" rel="stylesheet">
+
+    <style>
+        .earning-form {
+            display: flex;
+            flex-direction: column;
+            max-width: 300px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"], button {
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+            button:hover {
+                background-color: #0056b3;
+            }
+
+    </style>
+</head>
+<body>
+    <div class="container-fluid position-relative d-flex p-0">
+        <div class="content">
+            <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+                <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+                    <h2 class="text-primary mb-0"><i class="fa fa-user-edit"></i></h2>
+                </a>
+                <a href="#" class="sidebar-toggler flex-shrink-0">
+                    <i class="fa fa-bars"></i>
+                </a>
+                <div class="navbar-nav align-items-center ms-auto">
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-envelope me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Message</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                        <small>15 minutes ago</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all message</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-bell me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Notification</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">Profile updated</h6>
+                                <small>15 minutes ago</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all notifications</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <img class="rounded-circle me-lg-2" src="@Url.Content($"~/uploads/{avatar}")"
+                                 alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                            <span class="d-none d-lg-inline-flex">@user?.Fullname</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="/Home/Index" class="dropdown-item">Home</a>
+                            <a href="/Profile/Details" class="dropdown-item">My Profile</a>
+                            <a href="#" class="dropdown-item">Settings</a>
+                            <form action="/Authentication/Logout" method="get" style="margin: 0; padding: 0;">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa fa-sign-out-alt"></i>
+                                    <span>Log Out</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="p-6 max-w-full text-white bg-gray-900 min-h-screen">
+                <div class="flex items-center gap-2 mb-6 text-white font-semibold text-xl">
+                    <i class="fas fa-dollar-sign text-green-400"></i>
+                    <span>Earning</span>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-gray-800 rounded-2xl p-6 flex flex-col items-center justify-center shadow-md">
+                        <p class="text-sm mb-2 text-gray-300 text-center">Sales earnings this month</p>
+                        <p class="text-3xl font-bold text-green-400">@ViewBag.CurrentMonthEarnings.ToString("N0") ₫</p>
+                    </div>
+                    <div class="bg-gray-800 rounded-2xl p-6 flex flex-col items-center justify-center shadow-md">
+                        <p class="text-sm mb-2 text-gray-300 text-center">Total value of your sales</p>
+                        <p class="text-3xl font-bold text-blue-400">@ViewBag.TotalRevenue.ToString("N0") ₫</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-6">
+                    <!-- Form -->
+                    <form asp-action="Earning" asp-controller="DashboardTrainer" asp-route-year="@ViewBag.Year" asp-route-month="@ViewBag.Month" method="get" class="bg-gray-800 text-white rounded-2xl p-6 w-full max-w-xs shadow-md">
+                        <label class="block mb-2 text-sm font-semibold text-gray-300" for="year">Year</label>
+                        <input id="year" name="year" type="text" value="@ViewBag.Year" class="w-full mb-4 px-3 py-2 rounded-md bg-gray-700 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+                        <label class="block mb-2 text-sm font-semibold text-gray-300" for="month">Month</label>
+                        <input id="month" name="month" type="text" value="@ViewBag.Month" class="w-full mb-6 px-3 py-2 rounded-md bg-gray-700 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-md text-sm">
+                            Find
+                        </button>
+                    </form>
+
+                    <form asp-action="Earning" asp-controller="DashboardTrainer" method="get" class="bg-gray-800 text-white rounded-2xl p-6 w-full max-w-xs shadow-md">
+                        <label class="block mb-2 text-sm font-semibold text-gray-300" for="startDate">Start Date</label>
+                        <input id="startDate" name="startDate" type="date" value="@ViewBag.StartDate" class="w-full mb-4 px-3 py-2 rounded-md bg-gray-700 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500" />
+
+                        <label class="block mb-2 text-sm font-semibold text-gray-300" for="endDate">End Date</label>
+                        <input id="endDate" name="endDate" type="date" value="@ViewBag.EndDate" class="w-full mb-6 px-3 py-2 rounded-md bg-gray-700 text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500" />
+
+                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-md text-sm">
+                            Search by Date Range
+                        </button>
+                    </form>
+
+                    <!-- Daily Table -->
+                    <!-- Daily Table -->
+                    <table style="width:100%" class="w-full md:w-3/5 text-left rounded-2xl overflow-hidden shadow-md">
+                        <thead class="bg-gray-700 text-gray-100 text-sm font-semibold">
+                            <tr>
+                                <th class="px-4 py-3">Date</th>
+                                <th class="px-4 py-3">Item Sales Count</th>
+                                <th class="px-4 py-3">Earning</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-gray-800 text-gray-100 text-sm">
+                            @if (ViewBag.DailyEarnings != null && (ViewBag.DailyEarnings as List<GFY_GymForYou.Models.DTOs.DailyEarningResponseDTO>).Count > 0)
+                            {
+                                foreach (var earning in ViewBag.DailyEarnings as List<GFY_GymForYou.Models.DTOs.DailyEarningResponseDTO>)
+                                {
+                                    <tr class="border-b border-gray-700">
+                                        <td class="px-4 py-3">@earning.Date.ToString("dd, dddd")</td>
+                                        <td class="px-4 py-3">@earning.TransactionCount</td>
+                                        <td class="px-4 py-3">@earning.Earning.ToString("N0") ₫</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="px-4 py-3 text-center text-gray-400">
+                                        @if (!string.IsNullOrEmpty(ViewBag.StartDate) && !string.IsNullOrEmpty(ViewBag.EndDate))
+                                        {
+                                            <text>No data for selected date range</text>
+                                        }
+                                        else
+                                        {
+                                            <text>No data available for @ViewBag.Month/@ViewBag.Year</text>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+                <form asp-action="ExportEarningToExcel"
+                      asp-controller="DashboardTrainer"
+                      method="get"
+                      class="mt-4">
+                    <input type="hidden" name="year" value="@ViewBag.Year" />
+                    <input type="hidden" name="month" value="@ViewBag.Month" />
+                    <input type="hidden" name="startDate" value="@ViewBag.StartDate" />
+                    <input type="hidden" name="endDate" value="@ViewBag.EndDate" />
+                    <button type="submit"
+                            class="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-md">
+                        Export to Excel
+                    </button>
+                </form>
+
+                <!-- Yearly Summary Table -->
+                <div class="mt-10 max-w-sm bg-gray-900 rounded-2xl shadow-lg text-sm text-white overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-gray-800">
+                                <th colspan="2" class="px-6 py-4 text-lg font-semibold text-center text-white">Earning of @ViewBag.Year</th>
+                            </tr>
+                            <tr class="bg-gray-800 text-gray-400 text-sm">
+                                <th class="px-6 py-3 font-medium">Month</th>
+                                <th class="px-6 py-3 font-medium">Earning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ViewBag.MonthlyEarnings as Dictionary<int, double>)
+                            {
+                                if (item.Value != 0)
+                                {
+                                    <tr class="border-b border-gray-800 hover:bg-gray-800/50 transition">
+                                        <td class="px-6 py-3">@item.Key</td>
+                                        <td class="px-6 py-3">@item.Value.ToString("N0") ₫</td>
+                                    </tr>
+                                }
+                            }
+
+                            @if (ViewBag.TotalEarningsByYear != 0)
+                            {
+                                double total = ViewBag.TotalEarningsByYear;
+                                double afterFee = total * 0.85;
+
+                                <tr class="border-t border-gray-700 font-semibold text-white">
+                                    <td class="px-6 py-3">Total</td>
+                                    <td class="px-6 py-3">@total.ToString("N0") ₫</td>
+                                </tr>
+                                <tr class="italic text-yellow-300">
+                                    <td class="px-6 py-3 font-semibold">Total - 15%</td>
+                                    <td class="px-6 py-3">
+                                        <span class="text-yellow-300">@afterFee.ToString("N0") ₫</span>
+                                        <span class="text-gray-400 text-xs block">(after deducting 15% platform fee)</span>
+                                    </td>
+                                </tr>
+                                <tr class="text-green-400 font-bold border-t border-gray-700">
+                                    <td class="px-6 py-3 text-base">Final Earning</td>
+                                    <td class="px-6 py-3 text-base">@afterFee.ToString("N0") ₫</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/admin/lib/chart/chart.min.js"></script>
+    <script src="~/admin/lib/easing/easing.min.js"></script>
+    <script src="~/admin/lib/waypoints/waypoints.min.js"></script>
+    <script src="~/admin/lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment-timezone.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main.js"></script>
+</body>
+</html>

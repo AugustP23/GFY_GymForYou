@@ -1,0 +1,360 @@
+﻿@model GFY_GymForYou.Models.DTOs.TrainerCreateDTO
+
+@{
+    ViewBag.Title = "Create Trainer";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <style>
+        body {
+            background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #ffffff;
+            font-family: 'Arial', sans-serif;
+            position: relative;
+        }
+
+            body::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5); /* Dark overlay for readability */
+                z-index: -1;
+            }
+
+        .container {
+            max-width: 800px;
+            margin-top: 0px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(100px);
+            position: relative;
+            z-index: 1;
+        }
+
+        h2 {
+            font-weight: bold;
+            color: #ff4d4d;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-label {
+            color: #ffffff;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .form-control, .form-select {
+            background-color: #2a2a2a;
+            border: 1px solid #ff4d4d;
+            color: #ffffff;
+            border-radius: 8px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .form-control:focus, .form-select:focus {
+                border-color: #ff6666;
+                box-shadow: 0 0 8px rgba(255, 77, 77, 0.5);
+                background-color: #333333;
+                color: #ffffff;
+            }
+
+        .btn-primary {
+            background-color: #ff4d4d;
+            border: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+            .btn-primary:hover {
+                background-color: #ff6666;
+            }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            border: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 12px 24px;
+            border-radius: 8px;
+        }
+
+        .btn-outline-danger, .btn-outline-secondary {
+            border-color: #ff4d4d;
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+            .btn-outline-danger:hover, .btn-outline-secondary:hover {
+                background-color: #ff4d4d;
+                color: #ffffff;
+            }
+
+        .alert {
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        footer {
+            background-color: #1c2526;
+            color: #ffffff;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: 40px;
+            border-top: 2px solid #ff4d4d;
+            position: relative;
+            z-index: 1;
+        }
+
+        .preview-image {
+            max-width: 200px;
+            max-height: 200px;
+            margin-top: 10px;
+            display: none;
+            border: 2px solid #ff4d4d;
+            border-radius: 8px;
+        }
+
+        .text-danger {
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        @@media (max-width: 576px) {
+            .container
+
+        {
+            padding: 20px;
+            margin: 20px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+        }
+
+        }
+
+        .form-control::placeholder, .form-select::placeholder, textarea::placeholder {
+            color: #ffffff; /* White placeholders */
+            opacity: 0.7; /* Slightly transparent for contrast */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="mb-4">Create Trainer</h2>
+
+        @if (ViewBag.Message != null)
+        {
+            <div style="display:none" class="alert alert-@ViewBag.MessageType">
+                @ViewBag.Message
+            </div>
+        }
+
+        <form asp-action="Create" method="post" id="trainer-form" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group mb-3">
+                <label asp-for="Name" class="form-label">Trainer Name</label>
+                <input asp-for="Name" class="form-control" placeholder="Enter name..." />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div style="display:none" class="form-group mb-3">
+                <label asp-for="AccountID" class="form-label">Account ID</label>
+                <input asp-for="AccountID" class="form-control" readonly />
+                <span asp-validation-for="AccountID" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Experience" class="form-label">Experience</label>
+                <input asp-for="Experience" class="form-control" placeholder="Enter experience..." />
+                <span asp-validation-for="Experience" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Workplace" class="form-label">Workplace</label>
+                <input asp-for="Workplace" class="form-control" placeholder="Ex: Quoi An, Vung Liem, Vinh Long " />
+                <span asp-validation-for="Workplace" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="CategoryPT" class="form-label">Expertise</label>
+                <select asp-for="CategoryPT" class="form-control">
+                    <option value="">Select expertise...</option>
+                    <option value="Gym">Gym</option>
+                    <option value="Yoga">Yoga</option>
+                    <option value="Gym, Yoga">Gym, Yoga</option>
+                </select>
+                <span asp-validation-for="CategoryPT" class="text-danger"></span>
+            </div>
+
+            <div style="display:none" class="form-group mb-3">
+                <label asp-for="Status" class="form-label">Status</label>
+                <input asp-for="Status" class="form-control" placeholder="Enter status..." />
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Bio" class="form-label">Bio</label>
+                <textarea asp-for="Bio" class="form-control" rows="3" placeholder="Enter bio..."></textarea>
+                <span asp-validation-for="Bio" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Height" class="form-label">Height (cm)</label>
+                <input asp-for="Height" class="form-control" type="number" step="0.01" placeholder="Enter height..." />
+                <span asp-validation-for="Height" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Weight" class="form-label">Weight (kg)</label>
+                <input asp-for="Weight" class="form-control" type="number" step="0.01" placeholder="Enter weight..." />
+                <span asp-validation-for="Weight" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Achievements</label>
+                <div id="achievements-list">
+                    <div class="input-group mb-2">
+                        <input type="text" name="Achievements[0]" class="form-control achievement-input" placeholder="Enter achievement..." />
+                        <button type="button" class="btn btn-outline-danger btn-sm remove-achievement">Remove</button>
+                    </div>
+                </div>
+                <span class="text-danger" data-valmsg-for="Achievements"></span>
+                <button type="button" id="add-achievement" class="btn btn-outline-secondary btn-sm mt-2">+ Add Achievement</button>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="AvatarFile" class="form-label">Avatar Image</label>
+                <input asp-for="AvatarFile" type="file" accept=".jpg,.jpeg,.png" class="form-control" id="avatar-input" />
+                <span asp-validation-for="AvatarFile" class="text-danger"></span>
+                <img id="avatar-preview" class="preview-image" alt="Image preview" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a asp-action="ListTrainers" class="btn btn-secondary" onclick="return confirm('Are you sure you want to cancel? Any entered data will be lost.');">Cancel</a>
+        </form>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>© @DateTime.Now.Year GFY GymForYou. All rights reserved.</p>
+            <p>Contact: support@gymforyou.com | Phone: (123) 456-7890</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.11/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        let index = 1;
+
+        function updateRemoveButtons() {
+            document.querySelectorAll('.remove-achievement').forEach(button => {
+                button.onclick = function () {
+                    const list = document.querySelectorAll('#achievements-list .input-group');
+                    if (list.length > 1) {
+                        this.closest('.input-group').remove();
+                        updateInputNames();
+                    } else {
+                        alert('At least one achievement is required.');
+                    }
+                };
+            });
+        }
+
+        function updateInputNames() {
+            document.querySelectorAll('#achievements-list .input-group input').forEach((input, i) => {
+                input.name = `Achievements[${i}]`;
+            });
+        }
+
+        document.getElementById('add-achievement').addEventListener('click', function () {
+            const list = document.getElementById('achievements-list');
+            const div = document.createElement('div');
+            div.className = 'input-group mb-2';
+            div.innerHTML = `
+                <input type="text" name="Achievements[${index}]" class="form-control achievement-input" placeholder="Enter achievement..." />
+                <button type="button" class="btn btn-outline-danger btn-sm remove-achievement">Remove</button>
+            `;
+            list.appendChild(div);
+            index++;
+            updateRemoveButtons();
+            updateInputNames();
+        });
+
+        updateRemoveButtons();
+
+        // Preview avatar image
+        document.getElementById('avatar-input').addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('avatar-preview');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = '';
+                preview.style.display = 'none';
+            }
+        });
+
+        $(document).ready(function () {
+            $('#trainer-form').validate({
+                rules: {
+                    'CategoryPT': {
+                        required: true
+                    },
+                    'Achievements[0]': {
+                        required: function () {
+                            return $('#achievements-list input').filter(function () {
+                                return this.value.trim() !== '';
+                            }).length === 0;
+                        },
+                        maxlength: 200
+                    },
+                    'AvatarFile': {
+                        accept: "image/jpeg,image/png"
+                    }
+                },
+                messages: {
+                    'CategoryPT': 'Please select a trainer category.',
+                    'Achievements[0]': 'Please enter at least one achievement.',
+                    'Achievements': 'Each achievement must not exceed 200 characters.',
+                    'AvatarFile': 'Only .jpg, .jpeg, or .png image files are accepted.'
+                },
+                errorPlacement: function (error, element) {
+                    if (element.attr('name').startsWith('Achievements')) {
+                        error.appendTo($('[data-valmsg-for="Achievements"]'));
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

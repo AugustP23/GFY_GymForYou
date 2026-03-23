@@ -1,0 +1,540 @@
+﻿@using GFY_GymForYou.Models.DTOs
+@model List<GFY_GymForYou.Models.DTOs.TrainerHistoryDTO>
+
+@{
+
+    ViewData["Title"] = "List of Edited Trainers";
+
+
+    Layout = "~/Views/Shared/_ViewAdmin.cshtml";
+
+
+    var userJson = Context.Session.GetString("UserInfo");
+    var user = string.IsNullOrEmpty(userJson)
+        ? null
+        : System.Text.Json.JsonSerializer.Deserialize<GFY_GymForYou.Models.DTOs.AccountDTO>(userJson);
+    var avatar = user?.Img ?? "Main_Avatar.jpg";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <title>@ViewData["Title"]</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="~/img/logo/favicon_1.png" rel="icon">
+
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/admin/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~/admin/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="~/admin/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="~/admin/css/style.css" rel="stylesheet">
+
+    <style>
+        .modal-content {
+            background-color: #2a2c39;
+            color: #ffffff;
+        }
+
+        .modal-header, .modal-footer {
+            border-color: #3e4351;
+        }
+
+        .modal-title {
+            color: #ffffff;
+        }
+
+        .table-comparison th, .table-comparison td {
+            border-color: #3e4351;
+        }
+
+        .pending-row {
+            background-color: #4a2c2a;
+        }
+
+        /* Tùy chỉnh phân trang */
+        .pagination .page-item .page-link {
+            background-color: #000000; /* Màu nền đen */
+            color: #ffffff; /* Màu chữ trắng */
+            border: none; /* Bỏ viền */
+            border-radius: 50px; /* Nút dạng viên thuốc */
+            padding: 6px 12px; /* Padding cho nút */
+            margin: 0 4px; /* Khoảng cách giữa các nút */
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #007bff; /* Màu xanh primary khi active */
+            color: #ffffff;
+            border: none;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            background-color: #000000; /* Màu nền khi disabled */
+            color: #6c757d; /* Màu chữ mờ */
+            border: none;
+        }
+
+        .pagination .page-item .page-link:hover {
+            background-color: #2a2c39; /* Màu nền khi hover */
+            color: #ffffff;
+        }
+    </style>
+    <style>
+        h6 {
+            color: #EB1616 !important;
+        }
+
+        td, th {
+            color: white !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid position-relative d-flex p-0">
+        <!-- Content Start -->
+        <div class="content">
+            <!-- Navbar Start -->
+            <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+                <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+                    <h2 class="text-primary mb-0"><i class="fa fa-user-edit"></i></h2>
+                </a>
+                <a href="#" class="sidebar-toggler flex-shrink-0">
+                    <i class="fa fa-bars"></i>
+                </a>
+                <div class="navbar-nav align-items-center ms-auto">
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-envelope me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Message</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                        <small>15 minutes ago</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all message</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-bell me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Notification</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">Profile updated</h6>
+                                <small>15 minutes ago</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all notifications</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <img class="rounded-circle me-lg-2" src="@Url.Content($"~/uploads/{avatar}")"
+                                 alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                            <span class="d-none d-lg-inline-flex">@user?.Fullname</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="/Home/Index" class="dropdown-item">Home</a>
+                            <a href="/Profile/Details" class="dropdown-item">My Profile</a>
+                            <a href="#" class="dropdown-item">Settings</a>
+                            <form action="/Authentication/Logout" method="get" style="margin: 0; padding: 0;">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa fa-sign-out-alt"></i>
+                                    <span>Log Out</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- Navbar End -->
+            <!-- Table Start -->
+            <div class="container-fluid pt-4 px-4">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="bg-secondary rounded h-100 p-4">
+                            <h6 class="mb-4">Trainer History</h6>
+
+                            @if (!string.IsNullOrEmpty(ViewBag.Message))
+                            {
+                                <div class="alert alert-@(ViewBag.MessageType == "error" ? "danger" : "success") alert-dismissible fade show" role="alert">
+                                    @ViewBag.Message
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            }
+
+                            <div class="table-responsive">
+                                <table class="table text-white">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Full Name</th>
+                                            <th>Email</th>
+                                            <th>Phone</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                            <th>Change Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (!Model.Any())
+                                        {
+                                            <tr>
+                                                <td colspan="8" class="text-muted">No trainer history found.</td>
+                                            </tr>
+                                        }
+                                        else
+                                        {
+                                            @for (int i = 0; i < Model.Count; i++)
+                                            {
+                                                var rowClass = Model[i].Action == "Pending" ? "pending-row" : "";
+                                                <tr class="@rowClass">
+                                                    <td>@((ViewBag.CurrentPage - 1) * 3 + i + 1)</td> <!-- Serial number for 3 items/page -->
+                                                    <td>@Model[i].Name</td>
+                                                    <td>@Model[i].Mail</td>
+                                                    <td>@Model[i].Phone</td>
+                                                    <td>@Model[i].Status</td>
+                                                    <td>
+                                                        @switch (Model[i].Action)
+                                                        {
+                                                            case "Pending":
+                                                                <span class="badge bg-warning">Pending</span>
+                                                                break;
+                                                            case "Applied":
+                                                                <span class="badge bg-success">Applied</span>
+                                                                break;
+                                                            case "Rejected":
+                                                                <span class="badge bg-danger">Rejected</span>
+                                                                break;
+                                                            default:
+                                                                <span class="badge bg-secondary">@Model[i].Action</span>
+                                                                break;
+                                                        }
+                                                    </td>
+                                                    <td>@Model[i].ChangeDate.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-info details-btn"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#detailsModal_@i"
+                                                                data-old-data="@Model[i].OldData"
+                                                                data-new-data="@Model[i].NewData">
+                                                            Details
+                                                        </button>
+                                                        <!-- Button to open modal -->
+                                                        <button style="display: none" type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#deleteModal_@Model[i].Id">
+                                                            Delete
+                                                        </button>
+
+                                                        <!-- Modal Confirm Delete -->
+                                                        <div class="modal fade" id="deleteModal_@Model[i].Id" tabindex="-1" aria-labelledby="deleteModalLabel_@Model[i].Id" aria-hidden="true">
+                                                            <div class="modal-dialog modal-dialog-centered">
+                                                                <div class="modal-content text-white bg-dark">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title" id="deleteModalLabel_@Model[i].Id">Confirm Deletion</h5>
+                                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        Are you sure you want to delete this trainer history record?
+                                                                    </div>
+                                                                    <div class="modal-footer">
+                                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                                        <form asp-action="DeleteTrainerHistory" asp-controller="Dashboard" method="post">
+                                                                            <input type="hidden" name="trainerHistoryId" value="@Model[i].Id" />
+                                                                            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+                                                                        </form>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            @{
+                                int maxVisiblePages = 5;
+                                int startPage = Math.Max(1, ViewBag.CurrentPage - 2);
+                                int endPage = Math.Min(ViewBag.TotalPages, startPage + maxVisiblePages - 1);
+
+                                // Adjust startPage if near the end
+                                if (endPage - startPage < maxVisiblePages - 1)
+                                {
+                                    startPage = Math.Max(1, endPage - maxVisiblePages + 1);
+                                }
+                            }
+
+                            <nav aria-label="Page navigation" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                                        <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                           href="@Url.Action("GetTrainerHistory", "Dashboard", new { page = ViewBag.CurrentPage - 1 })">
+                                            « Prev
+                                        </a>
+                                    </li>
+
+                                    @if (startPage > 1)
+                                    {
+                                        <li class="page-item">
+                                            <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                               href="@Url.Action("GetTrainerHistory", "Dashboard", new { page = 1 })">1</a>
+                                        </li>
+                                        @if (startPage > 2)
+                                        {
+                                            <li class="page-item disabled">
+                                                <span class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1">...</span>
+                                            </li>
+                                        }
+                                    }
+
+                                    @for (int i = startPage; i <= endPage; i++)
+                                    {
+                                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                            <a class="page-link rounded-pill px-3 mx-1 @(i == ViewBag.CurrentPage ? "bg-primary text-white border-0" : "bg-dark text-white border-0")"
+                                               href="@Url.Action("GetTrainerHistory", "Dashboard", new { page = i })">
+                                                @i
+                                            </a>
+                                        </li>
+                                    }
+
+                                    @if (endPage < ViewBag.TotalPages)
+                                    {
+                                        @if (endPage < ViewBag.TotalPages - 1)
+                                        {
+                                            <li class="page-item disabled">
+                                                <span class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1">...</span>
+                                            </li>
+                                        }
+                                        <li class="page-item">
+                                            <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                               href="@Url.Action("GetTrainerHistory", "Dashboard", new { page = ViewBag.TotalPages })">@ViewBag.TotalPages</a>
+                                        </li>
+                                    }
+
+                                    <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                                        <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                           href="@Url.Action("GetTrainerHistory", "Dashboard", new { page = ViewBag.CurrentPage + 1 })">
+                                            Next »
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal for Details -->
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <div class="modal fade" id="detailsModal_@i" tabindex="-1" aria-labelledby="detailsModalLabel_@i" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="detailsModalLabel_@i">Change Details</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <table class="table table-bordered table-comparison text-white">
+                                    <thead>
+                                        <tr>
+                                            <th>Field</th>
+                                            <th>Old Information</th>
+                                            <th>New Information</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{
+                                            var oldData = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, object>>(Model[i].OldData ?? "{}");
+                                            var newData = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, object>>(Model[i].NewData ?? "{}");
+
+                                            // Log data for debugging
+                                            System.Diagnostics.Debug.WriteLine($"OldData[{i}]: {Model[i].OldData}");
+                                            System.Diagnostics.Debug.WriteLine($"NewData[{i}]: {Model[i].NewData}");
+
+                                            var fields = new List<(string Key, string Label)>
+                                    {
+                                    ("Name", "Full Name"),
+                                    ("Experience", "Experience"),
+                                    ("CategoryPT", "PT Category"),
+                                    ("Status", "Status"),
+                                    ("Bio", "Biography"),
+                                    ("Height", "Height"),
+                                    ("Weight", "Weight"),
+                                    ("Achievements", "Achievements"),
+                                    ("AvatarUrl", "Avatar Image")
+                                    };
+
+                                            foreach (var field in fields)
+                                            {
+                                                var oldValue = oldData.ContainsKey(field.Key) ? oldData[field.Key]?.ToString() : "N/A";
+                                                var newValue = newData.ContainsKey(field.Key) ? newData[field.Key]?.ToString() : "N/A";
+
+                                                if (field.Key == "Achievements")
+                                                {
+                                                    if (oldData.ContainsKey(field.Key) && oldData[field.Key] is Newtonsoft.Json.Linq.JArray oldArray)
+                                                    {
+                                                        oldValue = oldArray.Count > 0 ? string.Join(", ", oldArray) : "No achievements";
+                                                    }
+                                                    if (newData.ContainsKey(field.Key) && newData[field.Key] is Newtonsoft.Json.Linq.JArray newArray)
+                                                    {
+                                                        newValue = newArray.Count > 0 ? string.Join(", ", newArray) : "No achievements";
+                                                    }
+                                                }
+                                                else if (field.Key == "AvatarUrl")
+                                                {
+                                                    // Display old image
+                                                    if (!string.IsNullOrEmpty(oldValue) && oldValue != "N/A")
+                                                    {
+                                                        var fullOldUrl = !oldValue.StartsWith("http") ? $"http://localhost:5002/{oldValue.TrimStart('/')}" : oldValue;
+                                                        oldValue = $"<img src='{fullOldUrl}' alt='Old Avatar' style='width: 100px; height: 100px;' onerror=\"this.style.display='none'; this.parentElement.innerHTML='Image not found';\">";
+                                                    }
+                                                    else
+                                                    {
+                                                        oldValue = "No image";
+                                                    }
+
+                                                    // Display new image
+                                                    if (!string.IsNullOrEmpty(newValue) && newValue != "N/A")
+                                                    {
+                                                        var fullNewUrl = !newValue.StartsWith("http") ? $"http://localhost:5002/{newValue.TrimStart('/')}" : newValue;
+                                                        System.Diagnostics.Debug.WriteLine($"New image URL: {fullNewUrl}");
+                                                        newValue = $"<img src='{fullNewUrl}' alt='New Avatar' style='width: 100px; height: 100px;' onerror=\"this.style.display='none'; this.parentElement.innerHTML='Image not found';\">";
+                                                    }
+                                                    else
+                                                    {
+                                                        newValue = "No image";
+                                                    }
+                                                }
+                                                <tr>
+                                                    <td>@field.Label</td>
+                                                    <td>@Html.Raw(oldValue)</td>
+                                                    <td>@Html.Raw(newValue)</td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                @{
+                                    var newModalData = Newtonsoft.Json.JsonConvert.DeserializeObject<TrainerDTO>(Model[i].NewData ?? "{}");
+                                    var oldModalData = Newtonsoft.Json.JsonConvert.DeserializeObject<TrainerDTO>(Model[i].OldData ?? "{}");
+                                }
+                                <form enctype="multipart/form-data" asp-action="ApplyChange" asp-controller="Dashboard" asp-route-trainerId="@Model[i].TrainerId" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to apply this change?');">
+                                    <input type="hidden" name="trainerHistoryId" value="@Model[i].Id" />
+                                    <input type="hidden" name="ID" value="@newModalData.ID" />
+                                    <input type="hidden" name="Name" value="@newModalData.Name" />
+                                    <input type="hidden" name="Experience" value="@newModalData.Experience" />
+                                    <input type="hidden" name="CategoryPT" value="@newModalData.CategoryPT" />
+                                    <input type="hidden" name="Status" value="@newModalData.Status" />
+                                    <input type="hidden" name="Bio" value="@newModalData.Bio" />
+                                    <input type="hidden" name="Height" value="@newModalData.Height" />
+                                    <input type="hidden" name="Weight" value="@newModalData.Weight" />
+                                    <input type="hidden" name="AvatarUrl" value="@newModalData.AvatarUrl" />
+                                    @for (int j = 0; j < (newModalData.Achievements?.Count ?? 0); j++)
+                                    {
+                                        <input type="hidden" name="Achievements[@j]" value="@newModalData.Achievements[j]" />
+                                    }
+                                    @if (!(newModalData.Achievements?.Any() ?? false))
+                                    {
+                                        <input type="hidden" name="Achievements" value="" />
+                                    }
+                                    <input type="hidden" name="AccountID" value="@newModalData.AccountID" />
+                                    <button type="submit" class="btn btn-success">Approve</button>
+                                </form>
+                                <form enctype="multipart/form-data" asp-action="RejectChange" asp-controller="Dashboard" asp-route-trainerId="@Model[i].TrainerId" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to reject this change?');">
+                                    <input type="hidden" name="trainerHistoryId" value="@Model[i].Id" />
+                                    <input type="hidden" name="ID" value="@oldModalData.ID" />
+                                    <input type="hidden" name="Name" value="@oldModalData.Name" />
+                                    <input type="hidden" name="Experience" value="@oldModalData.Experience" />
+                                    <input type="hidden" name="CategoryPT" value="@oldModalData.CategoryPT" />
+                                    <input type="hidden" name="Status" value="@oldModalData.Status" />
+                                    <input type="hidden" name="Bio" value="@oldModalData.Bio" />
+                                    <input type="hidden" name="Height" value="@oldModalData.Height" />
+                                    <input type="hidden" name="Weight" value="@oldModalData.Weight" />
+                                    <input type="hidden" name="AvatarUrl" value="@oldModalData.AvatarUrl" />
+                                    @for (int j = 0; j < (oldModalData.Achievements?.Count ?? 0); j++)
+                                    {
+                                        <input type="hidden" name="Achievements[@j]" value="@oldModalData.Achievements[j]" />
+                                    }
+                                    @if (!(oldModalData.Achievements?.Any() ?? false))
+                                    {
+                                        <input type="hidden" name="Achievements" value="" />
+                                    }
+                                    <input type="hidden" name="AccountID" value="@oldModalData.AccountID" />
+                                    <button type="submit" class="btn btn-danger">Reject</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }          <!-- Footer Start -->
+            <div class="container-fluid pt-4 px-4">
+                <div class="bg-secondary rounded-top p-4">
+                    <div class="row">
+                        <div class="col-12 col-sm-6 text-center text-sm-start">
+                            © <a href="#">Your Site Name</a>, All Right Reserved.
+                        </div>
+                        <div class="col-12 col-sm-6 text-center text-sm-end">
+                            Designed By <a href="https://htmlcodex.com">HTML Codex</a>
+                            <br>Distributed By: <a href="https://themewagon.com" target="_blank">ThemeWagon</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Footer End -->
+        </div>
+        <!-- Content End -->
+        <!-- Back to Top -->
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/admin/lib/chart/chart.min.js"></script>
+    <script src="~/admin/lib/easing/easing.min.js"></script>
+    <script src="~/admin/lib/waypoints/waypoints.min.js"></script>
+    <script src="~/admin/lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment-timezone.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="~/admin/js/main.js"></script>
+</body>
+</html>

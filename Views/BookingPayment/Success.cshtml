@@ -1,0 +1,189 @@
+﻿@model GFY_GymForYou.Models.DTOs.PaymentBookingDTO.BookingPaymentDTO
+
+@{
+    ViewBag.Title = "Booking Payment Result";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+
+    <link href="~/img/logo/favicon_1.png" rel="icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <style>
+        body {
+            background-image: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #ffffff;
+            font-family: 'Arial', sans-serif;
+            position: relative;
+        }
+
+            body::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: -1;
+            }
+
+        .container {
+            max-width: 800px;
+            margin-top: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+        }
+
+        h2 {
+            font-weight: bold;
+            color: #FF4D4D;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .alert {
+            border-radius: 8px;
+            background-color: rgba(255, 77, 77, 0.1);
+            color: #ffffff;
+            border: 1px solid #FF4D4D;
+        }
+
+        .alert-success {
+            background-color: rgba(40, 167, 69, 0.1);
+            border: 1px solid #28a745;
+        }
+
+        .list-group-item strong {
+            color: #000000 !important;
+            margin-right: 10px;
+        }
+
+        .list-group-item > *:not(strong) {
+            color: #FF4D4D !important;
+        }
+
+        .btn-primary {
+            background-color: #FF4D4D;
+            border: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+            .btn-primary:hover {
+                background-color: #FF6666;
+            }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            border: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 12px 24px;
+            border-radius: 8px;
+        }
+
+        .alert-link {
+            color: #FF9999;
+        }
+
+        footer {
+            background-color: #1c2526;
+            color: #ffffff;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: 40px;
+            border-top: 2px solid #FF4D4D;
+            position: relative;
+            z-index: 1;
+        }
+
+        @@media (max-width: 576px) {
+            .container {
+                padding: 20px;
+                margin: 20px;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="mb-4">Booking Payment Result</h2>
+
+        @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+        {
+            <div class="alert alert-danger" role="alert">
+                <h4 class="alert-heading">@ViewBag.ErrorMessage</h4>
+                <p>If you encounter any issues, please contact <a href="mailto:support@gymforyou.com" class="alert-link">support@gymforyou.com</a></p>
+            </div>
+        }
+        else if (Model?.StatusPayment == "PAID" && Model?.Status == "Active")
+        {
+            <div class="alert alert-success" role="alert">
+                <h4 class="alert-heading">@(ViewBag.SuccessMessage ?? "Payment successful!")</h4>
+            </div>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Payment Details</h5>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Order Code:</strong> @Model.OrderCode</li>
+                        <li class="list-group-item"><strong>Payment Status:</strong> @Model.StatusPayment</li>
+                        <li class="list-group-item"><strong>Booking Status:</strong> @Model.Status</li>
+                        <li class="list-group-item"><strong>Start Date:</strong> @(Model.StartDate?.ToString("dd/MM/yyyy HH:mm:ss") ?? "Not available")</li>
+                        <li class="list-group-item"><strong>Price:</strong> @(Model.Price.ToString("N0") + " VND")</li>
+                        <li class="list-group-item"><strong>Trainer Time Slot ID:</strong> @(Model.TrainerTimeSlotId.ToString())</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="d-grid gap-2">
+                <a href="@Url.Action("HistoryPayment", "BookingPayment")" class="btn btn-primary">View Payment History</a>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-secondary">Back to Home</a>
+            </div>
+        }
+        else if (Model?.StatusPayment == "Pending")
+        {
+            <div class="alert alert-warning" role="alert">
+                <h4 class="alert-heading">Payment is being processed...</h4>
+                <p>Please wait a moment or check back later.</p>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info" role="alert">
+                <h4 class="alert-heading">Payment Status: @(Model?.StatusPayment ?? "Unknown")</h4>
+                <p>Please contact <a href="mailto:support@gymforyou.com" class="alert-link">support@gymforyou.com</a> for assistance.</p>
+            </div>
+        }
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>© @DateTime.Now.Year GFY GymForYou. All rights reserved.</p>
+            <p>Contact: <a href="mailto:support@gymforyou.com">support@gymforyou.com</a> | Phone: (123) 456-7890</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
+</body>
+</html>

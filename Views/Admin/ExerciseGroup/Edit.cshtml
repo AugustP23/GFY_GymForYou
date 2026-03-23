@@ -1,0 +1,345 @@
+﻿@model GFY_GymForYou.Models.ViewModels.ExerciseGroupViewModel
+
+@{
+    ViewData["Title"] = "Sửa Nhóm Bài Tập";
+    Layout = "~/Views/Shared/_ViewAdmin.cshtml";
+
+    var userJson = Context.Session.GetString("UserInfo");
+    var user = string.IsNullOrEmpty(userJson)
+        ? null
+        : System.Text.Json.JsonSerializer.Deserialize<GFY_GymForYou.Models.DTOs.AccountDTO>(userJson);
+    var avatar = user?.Img ?? "Main_Avatar.jpg";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <title>Sửa Nhóm Bài Tập</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="~/img/logo/favicon_1.png" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/admin/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~/admin/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="~/admin/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="~/admin/css/style.css" rel="stylesheet">
+
+    <!-- Thêm jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+</head>
+<body>
+    <div class="container-fluid position-relative d-flex p-0">
+        <!-- Content Start -->
+        <div class="content">
+            <!-- Navbar Start -->
+            <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+                <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+                    <h2 class="text-primary mb-0"><i class="fa fa-user-edit"></i></h2>
+                </a>
+                <a href="#" class="sidebar-toggler flex-shrink-0">
+                    <i class="fa fa-bars"></i>
+                </a>
+                <form class="d-none d-md-flex ms-4">
+                    <input class="form-control bg-dark border-0" type="search" placeholder="Tìm kiếm">
+                </form>
+                <div class="navbar-nav align-items-center ms-auto">
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-envelope me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Tin nhắn</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon gửi bạn một tin nhắn</h6>
+                                        <small>15 phút trước</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">Xem tất cả tin nhắn</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-bell me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Thông báo</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">Hồ sơ đã được cập nhật</h6>
+                                <small>15 phút trước</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">Xem tất cả thông báo</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <img class="rounded-circle me-lg-2" src="@Url.Content($"~/uploads/{avatar}")"
+                                 alt="Ảnh đại diện" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                            <span class="d-none d-lg-inline-flex">@user?.Fullname</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="/Home/Index" class="dropdown-item">Trang chủ</a>
+                            <a href="/Profile/Details" class="dropdown-item">Hồ sơ của tôi</a>
+                            <a href="#" class="dropdown-item">Cài đặt</a>
+                            <form action="/Authentication/Logout" method="get" style="margin: 0; padding: 0;">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa fa-sign-out-alt"></i>
+                                    <span>Đăng xuất</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- Navbar End -->
+            <!-- Form Start -->
+            <div class="container-fluid pt-4 px-4">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="bg-secondary rounded h-100 p-4">
+                            <h6 class="mb-4" style="color: #EB1616 !important;">Edit Exercise Group</h6>
+                            @if (ViewBag.Message != null)
+                            {
+                                <div class="alert alert-@ViewBag.MessageType mb-3">
+                                    @ViewBag.Message
+                                </div>
+                            }
+                            @if (ViewBag.ModelStateErrors != null)
+                            {
+                                <div class="alert alert-danger">
+                                    <ul>
+                                        @foreach (var error in ViewBag.ModelStateErrors)
+                                        {
+                                            <li>@error</li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                            <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                                <input type="hidden" asp-for="ID" />
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Name" class="text-white">Name</label>
+                                    <input asp-for="Name" class="form-control bg-dark border-0 text-white" required />
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="CategoryID" class="text-white">Category</label>
+                                    <select asp-for="CategoryID" class="form-control bg-dark border-0 text-white" asp-items="ViewBag.Categories" required>
+                                        <option value="">Select category</option>
+                                    </select>
+                                    <span asp-validation-for="CategoryID" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Description" class="text-white">Description</label>
+                                    <textarea asp-for="Description" class="form-control bg-dark border-0 text-white"></textarea>
+                                    <span asp-validation-for="Description" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="VipOnly" class="text-white">VIP Only</label>
+                                    <input asp-for="VipOnly" type="checkbox" class="form-check-input" />
+                                    <span asp-validation-for="VipOnly" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Image" class="text-white">Image</label>
+                                    <input type="file" asp-for="ImageFile" class="form-control bg-dark border-0 text-white" accept="image/*" />
+                                    <input type="hidden" asp-for="Image" />
+                                    <span asp-validation-for="Image" class="text-danger"></span>
+                                    @if (!string.IsNullOrEmpty(Model.Image))
+                                    {
+                                        <img src="@Model.Image" alt="@Model.Name" style="max-width: 200px; margin-top: 10px;" />
+                                    }
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="DifficultyLevel" class="text-white">Difficulty Level</label>
+                                    <select asp-for="DifficultyLevel" class="form-select bg-dark text-white" required>
+                                        <option value="">Select Difficulty</option>
+                                        <option value="1">Easy</option>
+                                        <option value="2">Medium</option>
+                                        <option value="3">Hard</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Status" class="text-white">Status</label>
+                                    <div>
+                                        <input type="radio" asp-for="Status" value="true" class="form-check-input" required /> Active
+                                        <input type="radio" asp-for="Status" value="false" class="form-check-input" /> Inactive
+                                    </div>
+                                    <span asp-validation-for="Status" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Exercises" class="text-white">Exercises</label>
+                                    <div id="exercises">
+                                        @for (int i = 0; i < Model.Exercises.Count; i++)
+                                        {
+                                            <div class="exercise-row mb-3" style="border: 1px solid #ccc; padding: 10px;">
+                                                <input type="hidden" asp-for="Exercises[i].ExerciseId" />
+                                                <div class="form-group">
+                                                    <label asp-for="Exercises[i].ExerciseId">Exercise</label>
+                                                    <select asp-for="Exercises[i].ExerciseId" class="form-control bg-dark border-0 text-white" asp-items="ViewBag.Exercises" required>
+                                                        <option value="">Select exercise</option>
+                                                    </select>
+                                                    <span asp-validation-for="Exercises[i].ExerciseId" class="text-danger"></span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label asp-for="Exercises[i].Sequence">Order</label>
+                                                    <input asp-for="Exercises[i].Sequence" class="form-control bg-dark border-0 text-white" type="number" min="1" required />
+                                                    <span asp-validation-for="Exercises[i].Sequence" class="text-danger"></span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label asp-for="Exercises[i].NumberOfSets">Number of Sets</label>
+                                                    <input asp-for="Exercises[i].NumberOfSets" class="form-control bg-dark border-0 text-white" type="number" min="1" required />
+                                                    <span asp-validation-for="Exercises[i].NumberOfSets" class="text-danger"></span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label asp-for="Exercises[i].Repetitions">Repetitions</label>
+                                                    <input asp-for="Exercises[i].Repetitions" class="form-control bg-dark border-0 text-white" type="number" min="1" required />
+                                                    <span asp-validation-for="Exercises[i].Repetitions" class="text-danger"></span>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label asp-for="Exercises[i].RestDuration">Rest Time (seconds)</label>
+                                                    <input asp-for="Exercises[i].RestDuration" class="form-control bg-dark border-0 text-white" type="number" min="0" required />
+                                                    <span asp-validation-for="Exercises[i].RestDuration" class="text-danger"></span>
+                                                </div>
+                                                <button type="button" class="btn btn-danger remove-exercise">Remove</button>
+                                            </div>
+                                        }
+                                    </div>
+                                    <button type="button" id="add-exercise" class="btn btn-primary mt-2">Add Exercise</button>
+                                </div>
+
+                                <div class="form-group mt-3">
+                                    <input type="submit" value="Save" class="btn btn-success" />
+                                    <a asp-action="Index" class="btn btn-secondary">Back</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Form End -->
+            <!-- Footer Start -->
+            <div class="container-fluid pt-4 px-4">
+                <div class="bg-secondary rounded-top p-4">
+                    <div class="row">
+                        <div class="col-12 col-sm-6 text-center text-sm-start">
+                            © <a href="#">Your Site Name</a>, All Right Reserved.
+                        </div>
+                        <div class="col-12 col-sm-6 text-center text-sm-end">
+                            Designed By <a href="https://htmlcodex.com">HTML Codex</a>
+                            <br>Distributed By: <a href="https://themewagon.com" target="_blank">ThemeWagon</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Footer End -->
+        </div>
+        <!-- Content End -->
+        <!-- Back to Top -->
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/admin/lib/chart/chart.min.js"></script>
+    <script src="~/admin/lib/easing/easing.min.js"></script>
+    <script src="~/admin/lib/waypoints/waypoints.min.js"></script>
+    <script src="~/admin/lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment-timezone.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main.js"></script>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+        <script>
+            $(document).ready(function () {
+                $("#add-exercise").on("click", function () {
+                    var index = $("#exercises .exercise-row").length;
+                    var html = `
+                        <div class="exercise-row mb-3" style="border: 1px solid #ccc; padding: 10px;">
+                            <div class="form-group">
+                                <label>Bài Tập</label>
+                                <select name="Exercises[${index}].ExerciseId" class="form-control bg-dark border-0 text-white" required>
+                                    <option value="">Chọn bài tập</option>
+            @foreach (var exercise in ViewBag.Exercises)
+            {
+                                            <option value="@exercise.Value">@exercise.Text</option>
+            }
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Thứ Tự</label>
+                                <input name="Exercises[${index}].Sequence" class="form-control bg-dark border-0 text-white" type="number" min="1" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Số Set</label>
+                                <input name="Exercises[${index}].NumberOfSets" class="form-control bg-dark border-0 text-white" type="number" min="1" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Số Lần Lặp</label>
+                                <input name="Exercises[${index}].Repetitions" class="form-control bg-dark border-0 text-white" type="number" min="1" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Thời Gian Nghỉ (giây)</label>
+                                <input name="Exercises[${index}].RestDuration" class="form-control bg-dark border-0 text-white" type="number" min="0" required />
+                            </div>
+                            <button type="button" class="btn btn-danger remove-exercise">Xóa</button>
+                        </div>`;
+                    $("#exercises").append(html);
+                });
+
+                $(document).on("click", ".remove-exercise", function () {
+                    var $row = $(this).closest(".exercise-row");
+                    $row.remove();
+
+                    $("#exercises .exercise-row").each(function (index) {
+                        $(this).find("select, input").each(function () {
+                            var $this = $(this);
+                            var oldName = $this.attr("name");
+                            var newName = oldName.replace(/Exercises\[\d+\]/, `Exercises[${index}]`);
+                            $this.attr("name", newName);
+                        });
+                    });
+                });
+            });
+        </script>
+    }
+</body>
+</html>

@@ -1,0 +1,219 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Yoga Pose Detection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="~/img/logo/logoGFY_1.jpg" rel="icon">
+    
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        body {
+            background-color: #111;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .main-title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #ff4444;
+            margin: 40px 0 30px;
+            text-align: center;
+        }
+
+        .video-container img, .pose-image {
+            width: 100%;
+            height: auto;
+            border: 3px solid #ff4444;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+
+        .info-card {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #ff4444;
+            margin-bottom: 20px;
+        }
+
+        .info-label {
+            color: #bbbbbb;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .status-box {
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .status-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .status-fail {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-back,
+        .btn-reset {
+            background-color: #ff4444;
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            margin: 0 5px;
+        }
+
+            .btn-back:hover,
+            .btn-reset:hover {
+                background-color: #e63939;
+            }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="main-title">
+            <i class="bi bi-camera-video"></i> Yoga Pose Detection via Camera
+        </div>
+
+        <div class="row g-4">
+            <!-- Camera feed -->
+            <div class="col-lg-8">
+                <div class="video-container">
+                    <img src="http://127.0.0.1:5050/video" alt="Camera Feed" />
+                </div>
+            </div>
+
+            <!-- Info Panel -->
+            <div class="col-lg-4">
+                <div class="info-card">
+                    <div class="mb-3">
+                        <div class="info-label"><i class="bi bi-person-standing"></i> Current Pose</div>
+                        <div class="info-value" id="pose">Loading...</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="info-label"><i class="bi bi-hourglass-split"></i> Hold Time</div>
+                        <div class="info-value" id="time">0 seconds</div>
+                    </div>
+
+                    <div>
+                        <div class="info-label"><i class="bi bi-activity"></i> Status</div>
+                        <div class="status-box status-fail" id="status">Checking...</div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-label"><i class="bi bi-image"></i> Target Pose</div>
+                    <img id="poseImage" class="pose-image" src="http://127.0.0.1:5050/pose-image" alt="Target Pose" />
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center my-5">
+            <button onclick="resetPose()" class="btn-reset">
+                <i class="bi bi-arrow-clockwise me-2"></i>Reset Pose
+            </button>
+            <a href="javascript:history.back()" class="btn-back">
+                <i class="bi bi-arrow-left-circle me-2"></i>Back
+            </a>
+        </div>
+    </div>
+
+    <!-- Reload pose image every 5s -->
+    <script>
+        setInterval(() => {
+            document.getElementById("poseImage").src = "http://127.0.0.1:5050/pose-image?" + new Date().getTime();
+        }, 5000);
+    </script>
+
+    <!-- Release camera when leaving page -->
+    <script>
+        window.addEventListener("beforeunload", function () {
+            navigator.sendBeacon("http://127.0.0.1:5050/release-camera");
+        });
+    </script>
+
+    <!-- Fetch status -->
+    <script>
+        function updatePoseStatus() {
+            fetch("http://localhost:5214/apigateway/APP/status")
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("pose").innerText = data.pose || "Unknown";
+                    document.getElementById("time").innerText = data.time + " seconds";
+
+                    const statusBox = document.getElementById("status");
+                    statusBox.innerText = data.status;
+
+                    if (data.status === "Correct pose") {
+                        statusBox.className = "status-box status-success";
+                    } else if (data.status === "Training session completed") {
+                        statusBox.className = "status-box status-success";
+                        statusBox.innerText = "🎉 Completed";
+                    } else {
+                        statusBox.className = "status-box status-fail";
+                    }
+                })
+                .catch(err => console.error("Error fetching pose status:", err));
+        }
+
+        setInterval(updatePoseStatus, 1000);
+        updatePoseStatus();
+    </script>
+
+    <!-- Reset pose -->
+    <script>
+                function resetPose() {
+            fetch("http://127.0.0.1:5050/reset", {
+                method: "POST"
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.message || "Pose reset");
+
+                    // 🔁 Reload camera video để chạy lại bài 1
+                    const video = document.querySelector("img[src*='/video']");
+                    if (video) {
+                        video.src = "http://127.0.0.1:5050/video?" + new Date().getTime(); // tránh cache
+                    }
+
+                    // Reset status ngay nếu muốn
+                    document.getElementById("pose").innerText = "Pose 1";
+                    document.getElementById("time").innerText = "0 seconds";
+                    const statusBox = document.getElementById("status");
+                    statusBox.innerText = "Incorrect pose";
+                    statusBox.className = "status-box status-fail";
+                })
+                .catch(err => console.error("Error resetting pose:", err));
+        }
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

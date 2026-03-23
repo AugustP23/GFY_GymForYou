@@ -1,0 +1,421 @@
+﻿@{
+    ViewData["Title"] = "Time slots";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainer Time Slots</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Giữ nguyên các style CSS hiện tại */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url('/images/2.jpg') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            z-index: 0;
+        }
+
+        .table-container {
+            margin: 20px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            max-width: 90%;
+            animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 1;
+            background-color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-slot {
+            background-color: rgba(236, 240, 241, 0.8);
+            color: #7f8c8d;
+            border: 1px solid #dfe6e9;
+        }
+
+        .selected-slot {
+            background: linear-gradient(135deg, #f34e3a, #e74c3c) !important;
+            color: white;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slot {
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            border: 1px solid rgba(223, 230, 233, 0.8);
+        }
+
+        .slot:hover {
+            background: linear-gradient(135deg, #e74c3c, #f34e3a);
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 4px 12px rgba(243, 78, 58, 0.3);
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .done-slot {
+            background: linear-gradient(135deg, #6c757d, #5a6268) !important;
+            color: white;
+            cursor: not-allowed;
+            pointer-events: none;
+            opacity: 0.95;
+            border: 1px solid rgba(74, 81, 84, 0.7);
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            border-radius: 4px;
+        }
+
+        .table {
+            background-color: rgba(255, 255, 255, 0.85);
+            font-size: 0.95rem;
+        }
+
+        .table thead th {
+            background: linear-gradient(90deg, #2c3e50, #34495e);
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #f34e3a, #e74c3c) !important;
+            border-color: rgba(243, 78, 58, 0.8);
+            padding: 0.6rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 8px;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #e74c3c, #f34e3a) !important;
+            border-color: #e74c3c;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(243, 78, 58, 0.4);
+        }
+
+        #total-price {
+            color: #2c3e50;
+            font-weight: 500;
+            font-size: 1.2rem;
+            margin-right: 20px;
+            padding: 0.5rem 1rem;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 6px;
+            display: inline-block;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .pagination .page-link {
+            color: #f34e3a;
+            font-size: 0.9rem;
+            border-radius: 50%;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
+        .pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-color: rgba(44, 62, 80, 0.8);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .pagination .page-link:hover {
+            background: linear-gradient(135deg, #f34e3a, #e74c3c);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Responsive adjustments */
+        @@media (max-width: 768px) {
+            .table-container {
+                margin: 10px;
+                max-width: 100%;
+            }
+
+            .table {
+                font-size: 0.85rem;
+            }
+
+            .slot, .done-slot {
+                padding: 0.4rem;
+                font-size: 0.8rem;
+            }
+
+            .btn-success {
+                padding: 0.5rem 1.4rem;
+                font-size: 0.9rem;
+            }
+
+            #total-price {
+                font-size: 1rem;
+                margin-right: 10px;
+            }
+        }
+
+        .slot, .done-slot, .selected-slot {
+            box-sizing: border-box;
+            padding: 0.5rem;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+            .slot:hover {
+                background: linear-gradient(135deg, #e74c3c, #f34e3a);
+                /* transform: scale(1.05) translateY(-2px); */ /* Gây tràn */
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(243, 78, 58, 0.3);
+            }
+
+
+    </style>
+</head>
+<body>
+    <div class="table-container">
+        @using Microsoft.AspNetCore.Http
+        @model GFY_GymForYou.Models.ViewModels.PagedSlotResult
+
+        @{
+            ViewData["Title"] = "Trainer Time Slots";
+            int trainerId = ViewBag.TrainerId ?? 0;
+            int accountId = string.IsNullOrEmpty(Context.Session.GetString("AccountID")) 
+                ? 0 
+                : int.Parse(Context.Session.GetString("AccountID")); // Sử dụng session
+
+            var dayOrder = new Dictionary<string, int>
+            {
+                { "Monday", 1 }, { "Tuesday", 2 }, { "Wednesday", 3 }, { "Thursday", 4 },
+                { "Friday", 5 }, { "Saturday", 6 }, { "Sunday", 7 }
+            };
+
+            var today = ViewBag.StartDate ?? DateTime.Today;
+            var startOfWeek = today;
+
+            var daysOfWeekDates = dayOrder.Keys
+                .Select((day, index) => new
+                {
+                    Name = day,
+                    Date = startOfWeek.AddDays(index)
+                })
+                .ToList();
+
+            var currentDay = DateTime.Now.DayOfWeek.ToString();
+            var sortedModel = Model.Items.OrderBy(slot => dayOrder[slot.DayOfWeek.ToString()]).ToList();
+            var groupedByDay = sortedModel
+                .GroupBy(slot => slot.DayOfWeek.ToString())
+                .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+            var allSlots = sortedModel
+                .Select(s => $"{s.StartTime:hh\\:mm}-{s.EndTime:hh\\:mm}")
+                .Distinct()
+                .ToList();
+        }
+
+        <h2 class="text-center mb-4" style="color: #2c3e50; font-weight: 600;">
+            Trainer Schedule: @ViewBag.StartDate.ToString("dd/MM") - @ViewBag.EndDate.ToString("dd/MM")
+        </h2>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        else
+        {
+            <form asp-action="Checkout" asp-controller="BookingPayment" method="get" onsubmit="return confirm('Are you sure you want to book this slot?');">
+                <input type="hidden" name="trainerId" value="@trainerId" />
+                <input type="hidden" name="accountId" value="@accountId" />
+                <input type="hidden" name="trainerTimeSlotId" id="trainerTimeSlotId" value="" />
+                <input type="hidden" name="price" id="totalPriceHidden" value="0" />
+
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center">
+                        <thead>
+                            <tr>
+                                <th>Time Slot</th>
+                                @foreach (var item in daysOfWeekDates)
+                                {
+                                    <th>@item.Name <br /> (@item.Date.ToString("dd/MM"))</th>
+                                }
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var timeKey in allSlots)
+                            {
+                                var times = timeKey.Split('-');
+                                <tr>
+                                    <td>@timeKey</td>
+                                    @foreach (var item in daysOfWeekDates)
+                                    {
+                                        var day = item.Name;
+                                        var slot = groupedByDay.ContainsKey(day)
+                                            ? groupedByDay[day].FirstOrDefault(s => s.StartTime.ToString("hh\\:mm") == times[0] && s.EndTime.ToString("hh\\:mm") == times[1])
+                                            : null;
+
+                                        if (slot != null)
+                                        {
+                                            if (slot.Status == "Available")
+                                            {
+                                                <td class="slot"
+                                                    onclick="selectSlot(this)"
+                                                    data-slot-id="@slot.ID"
+                                                    data-price="@slot.Price"
+                                                    data-trainer-time-slot-id="@slot.ID">
+                                                    @slot.Price.ToString("C0", new System.Globalization.CultureInfo("vi-VN"))
+                                                </td>
+                                            }
+                                            else if (slot.Status == "Booked")
+                                            {
+                                                <td class="done-slot">
+                                                    Booked<br />
+                                                    @slot.Price.ToString("C0", new System.Globalization.CultureInfo("vi-VN"))
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td>-</td>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <td class="empty-slot">-</td>
+                                        }
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="text-end mt-3">
+                    <h5 id="total-price">Total Price: 0 ₫</h5>
+                    <button type="submit" class="btn btn-success" id="confirm-booking-btn" disabled>Confirm Booking</button>
+                </div>
+                <a class="btn btn-dark" href="@Url.Action("IntroduceTrainer", "Trainers", new { id = ViewBag.TrainerId })">Back To Trainer</a>
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("TimeSlots", "TrainerBooking", new { trainerId = ViewBag.TrainerId, page = i })">
+                                    Week @i
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            </form>
+        }
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedSlotId = null;
+        let selectedPrice = 0;
+
+        function selectSlot(element) {
+            if (!element.getAttribute('data-trainer-time-slot-id') || element.classList.contains('done-slot')) {
+                return;
+            }
+
+            const slotId = element.getAttribute('data-trainer-time-slot-id');
+
+            // Kiểm tra nếu slot được nhấp là slot đang được chọn
+            if (selectedSlotId === slotId) {
+                // Bỏ chọn slot
+                element.classList.remove('selected-slot');
+                selectedSlotId = null;
+                selectedPrice = 0;
+            } else {
+                // Bỏ chọn slot trước đó (nếu có)
+                if (selectedSlotId) {
+                    const previousSlot = document.querySelector(`.slot[data-trainer-time-slot-id="${selectedSlotId}"]`);
+                    if (previousSlot) {
+                        previousSlot.classList.remove('selected-slot');
+                    }
+                }
+
+                // Chọn slot mới
+                selectedSlotId = slotId;
+                selectedPrice = parseInt(element.getAttribute('data-price')) || 0;
+                element.classList.add('selected-slot');
+            }
+
+            console.log("Selected Slot ID:", selectedSlotId, "Price:", selectedPrice); // Debug
+            updateTotal();
+        }
+
+        function updateTotal() {
+            let total = selectedSlotId ? selectedPrice : 0;
+            document.getElementById('total-price').innerText = `Total Price: ${total.toLocaleString("vi-VN")} ₫`;
+            document.getElementById('totalPriceHidden').value = total;
+            document.getElementById('trainerTimeSlotId').value = selectedSlotId || '';
+            document.getElementById('confirm-booking-btn').disabled = !selectedSlotId;
+            console.log("Form Values - trainerTimeSlotId:", document.getElementById('trainerTimeSlotId').value, "Price:", document.getElementById('totalPriceHidden').value); // Debug
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Xóa dữ liệu cũ từ localStorage (nếu có)
+            localStorage.removeItem("selectedSlots");
+            localStorage.removeItem("slotPrices");
+
+            updateTotal();
+        });
+
+        document.querySelector('form').addEventListener('submit', function (event) {
+            if (!selectedSlotId) {
+                event.preventDefault();
+                alert('Please select a slot to proceed.');
+                return;
+            }
+            console.log("Submitting with trainerTimeSlotId:", selectedSlotId); // Debug
+        });
+    </script>
+</body>
+</html>

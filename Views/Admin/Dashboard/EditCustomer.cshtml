@@ -1,0 +1,320 @@
+﻿@using System.Text.Json
+@using GFY_GymForYou.Models.DTOs
+@inject IHttpContextAccessor HttpContextAccessor
+@model GFY_GymForYou.Models.DTOs.AccountCUDTO
+@{
+    ViewData["Title"] = "Customer Edit";
+    Layout = "~/Views/Shared/_ViewAdmin.cshtml";
+    var userSession = HttpContextAccessor.HttpContext?.Session.GetString("UserInfo");
+    AccountDTO userInfo = !string.IsNullOrEmpty(userSession) ? JsonSerializer.Deserialize<AccountDTO>(userSession) : null;
+    var message = ViewBag.Message;
+    var messageType = ViewBag.MessageType;
+
+    var userJson = Context.Session.GetString("UserInfo");
+    var user = string.IsNullOrEmpty(userJson)
+        ? null
+        : System.Text.Json.JsonSerializer.Deserialize<GFY_GymForYou.Models.DTOs.AccountDTO>(userJson);
+    var avatar = user?.Img ?? "Main_Avatar.jpg";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>DarkPan - Bootstrap 5 Admin Template</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="~/img/logo/favicon_1.png" rel="icon">
+
+
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/admin/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~/admin/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="~/admin/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="~/admin/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container-fluid position-relative d-flex p-0">
+        <!-- Spinner Start -->
+        @* <div id="spinner" class="show bg-dark position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center"> *@
+        @*     <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"> *@
+        @*         <span class="sr-only">Loading...</span> *@
+        @*     </div> *@
+        @* </div> *@
+        <!-- Spinner End -->
+        <!-- Content Start -->
+        <div class="content">
+            <!-- Navbar Start -->
+            <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+                <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+                    <h2 class="text-primary mb-0"><i class="fa fa-user-edit"></i></h2>
+                </a>
+                <a href="#" class="sidebar-toggler flex-shrink-0">
+                    <i class="fa fa-bars"></i>
+                </a>
+                <form class="d-none d-md-flex ms-4">
+                    <input class="form-control bg-dark border-0" type="search" placeholder="Search">
+                </form>
+                <div class="navbar-nav align-items-center ms-auto">
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-envelope me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Message</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                        <small>15 minutes ago</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                        <small>15 minutes ago</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                        <small>15 minutes ago</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all message</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-bell me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Notificatin</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">Profile updated</h6>
+                                <small>15 minutes ago</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">New user added</h6>
+                                <small>15 minutes ago</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">Password changed</h6>
+                                <small>15 minutes ago</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all notifications</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <img class="rounded-circle me-lg-2" src="@Url.Content($"~/uploads/{avatar}")"
+                                 alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                            <span class="d-none d-lg-inline-flex">@user?.Fullname</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="/Home/Index" class="dropdown-item">Home</a>
+                            <a href="/Profile/Details" class="dropdown-item">My Profile</a>
+                            <a href="#" class="dropdown-item">Settings</a>
+                            <form action="/Authentication/Logout" method="get" style="margin: 0; padding: 0;">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa fa-sign-out-alt"></i>
+                                    <span>Log Out</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- Navbar End -->
+            <!-- Table Start -->
+            <div class="container-fluid pt-4 px-4">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="bg-secondary rounded h-100 p-4">
+                            <h4 class="text-white mb-4">Edit Account</h4>
+                            @if (!string.IsNullOrEmpty(ViewBag.Message))
+                            {
+                                <div class="alert alert-@ViewBag.MessageType">
+                                    @ViewBag.Message
+                                </div>
+                            }
+
+                            @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+                            <form action="/Admin/Dashboard/EditCustomer" method="post" enctype="multipart/form-data">
+                                <input type="hidden" name="Id" asp-for="Id" />
+                                <div class="row g-3">
+                                    <input hidden asp-for="Mail" id="Mail" type="text" name="Mail" class="form-control" />
+
+                                    <div class="col-md-6">
+                                        <label class="form-label text-white">Full Name</label>
+                                        <input asp-for="Fullname" id="fullname" type="text" name="Fullname" class="form-control" />
+                                        <span asp-validation-for="Fullname" class="text-danger text-sm"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label text-white">Phone</label>
+                                        <input asp-for="Phone" id="phone" type="text" name="Phone" class="form-control" />
+                                        <span asp-validation-for="Phone" class="text-danger text-sm"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label text-white">Birthday</label>
+                                        <input asp-for="Birthday" id="birthday" type="date" name="Birthday" class="form-control" />
+                                        <span asp-validation-for="Birthday" class="text-danger text-sm"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label text-white">Gender</label>
+                                        <select asp-for="Gender" id="gender" class="form-control">
+                                            <option value="">-- Select Gender --</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                        </select>
+                                        <span asp-validation-for="Gender" class="text-danger text-sm"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label text-white">CCCD</label>
+                                        <input asp-for="Cccd" id="cccd" name="Cccd" class="form-control" />
+                                        <span asp-validation-for="Cccd" class="text-danger text-sm"></span>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label text-white">Address</label>
+                                        <input asp-for="Address" id="address" name="Address" class="form-control" />
+                                        <span asp-validation-for="Address" class="text-danger text-sm"></span>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <label class="form-label text-white">Ảnh đại diện</label>
+
+                                        @if (Model != null && !string.IsNullOrEmpty(Model.Img))
+                                        {
+                                            <div class="mb-2">
+                                                <img id="currentImage" src="@Url.Content($"~/uploads/{Model.Img}")" alt="Current Image" style="max-height: 120px;" class="img-thumbnail" />
+                                            </div>
+                                        }
+                                        <input asp-for="ImgFile" type="file" class="form-control" onchange="previewImage(this)" />
+                                        <span asp-validation-for="ImgFile" class="text-danger text-sm"></span>
+                                        <div class="mt-2">
+                                            <img id="previewImg" src="#" alt="Preview Image" style="display:none; max-height: 120px;" class="img-thumbnail" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 text-end">
+                                    <button type="submit" class="btn btn-warning">Update</button>
+                                    <a href="@Url.Action("DetailsCustomer", "Dashboard", new { id = Model.Id })" class="btn btn-light ms-2">Cancel</a>
+                                </div>
+                            </form>
+
+                            @section Scripts {
+                                <partial name="_ValidationScriptsPartial" />
+                                <script>
+                                    function previewImage(input) {
+                                        const preview = document.getElementById("previewImg");
+                                        const file = input.files[0];
+                                        if (file) {
+                                            preview.src = URL.createObjectURL(file);
+                                            preview.style.display = "block";
+                                        }
+                                    }
+                                </script>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Table End -->
+            <!-- Footer Start -->
+            <div class="container-fluid pt-4 px-4">
+                <div class="bg-secondary rounded-top p-4">
+                    <div class="row">
+                        <div class="col-12 col-sm-6 text-center text-sm-start">
+                            &copy; <a href="#">Your Site Name</a>, All Right Reserved.
+                        </div>
+                        <div class="col-12 col-sm-6 text-center text-sm-end">
+                            <!--/*** This template is free as long as you keep the footer author’s credit link/attribution link/backlink. If you'd like to use the template without the footer author’s credit link/attribution link/backlink, you can purchase the Credit Removal License from "https://htmlcodex.com/credit-removal". Thank you for your support. ***/-->
+                            Designed By <a href="https://htmlcodex.com">HTML Codex</a>
+                            <br>Distributed By: <a href="https://themewagon.com" target="_blank">ThemeWagon</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Footer End -->
+        </div>
+        <!-- Content End -->
+        <!-- Back to Top -->
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/admin/lib/chart/chart.min.js"></script>
+    <script src="~/admin/lib/easing/easing.min.js"></script>
+    <script src="~/admin/lib/waypoints/waypoints.min.js"></script>
+    <script src="~/admin/lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment-timezone.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main.js"></script>
+</body>
+
+</html>
+
+
+
+<script>
+    function previewImage(input) {
+        const preview = document.getElementById('previewImg');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

@@ -1,0 +1,314 @@
+﻿@model GFY_GymForYou.Models.DTOs.LocationMapCUDTO
+@{
+    ViewData["Title"] = "Edit Location";
+    Layout = "~/Views/Shared/_ViewAdmin.cshtml";
+
+
+
+    var userJson = Context.Session.GetString("UserInfo");
+    var user = string.IsNullOrEmpty(userJson)
+        ? null
+        : System.Text.Json.JsonSerializer.Deserialize<GFY_GymForYou.Models.DTOs.AccountDTO>(userJson);
+    var avatar = user?.Img ?? "Main_Avatar.jpg";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>DarkPan - Bootstrap 5 Admin Template</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="~/img/logo/favicon_1.png" rel="icon">
+
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/admin/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~/admin/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="~/admin/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="~/admin/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container-fluid position-relative d-flex p-0">
+        <!-- Spinner Start -->
+        @* <div id="spinner" class="show bg-dark position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center"> *@
+        @*     <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"> *@
+        @*         <span class="sr-only">Loading...</span> *@
+        @*     </div> *@
+        @* </div> *@
+        <!-- Spinner End -->
+        <!-- Content Start -->
+        <div class="content">
+            <!-- Navbar Start -->
+            <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+                <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+                    <h2 class="text-primary mb-0"><i class="fa fa-user-edit"></i></h2>
+                </a>
+                <a href="#" class="sidebar-toggler flex-shrink-0">
+                    <i class="fa fa-bars"></i>
+                </a>
+                <form class="d-none d-md-flex ms-4">
+                    <input class="form-control bg-dark border-0" type="search" placeholder="Search">
+                </form>
+                <div class="navbar-nav align-items-center ms-auto">
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-envelope me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Message</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                        <small>15 minutes ago</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                        <small>15 minutes ago</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                        <small>15 minutes ago</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all message</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-bell me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Notificatin</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">Profile updated</h6>
+                                <small>15 minutes ago</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">New user added</h6>
+                                <small>15 minutes ago</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">Password changed</h6>
+                                <small>15 minutes ago</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all notifications</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <img class="rounded-circle me-lg-2" src="@Url.Content($"~/uploads/{avatar}")"
+                                 alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                            <span class="d-none d-lg-inline-flex">@user?.Fullname</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="/Home/Index" class="dropdown-item">Home</a>
+                            <a href="/Profile/Details" class="dropdown-item">My Profile</a>
+                            <a href="#" class="dropdown-item">Settings</a>
+                            <form action="/Authentication/Logout" method="get" style="margin: 0; padding: 0;">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa fa-sign-out-alt"></i>
+                                    <span>Log Out</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- Navbar End -->
+            <!-- Table Start -->
+            <div class="container-fluid pt-4 px-4">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="bg-secondary rounded h-100 p-4">
+                            <h6 class="mb-4">Edit Location</h6>
+
+                            @if (!string.IsNullOrEmpty(ViewBag.Message))
+                            {
+                                <div class="alert alert-@ViewBag.MessageType">@ViewBag.Message</div>
+                            }
+
+                            <form action ="/Admin/Location/EditLocation" method="post">
+                                <input type="hidden" asp-for="Id" />
+
+                                <div class="form-floating mb-3">
+                                    <select asp-for="City" class="form-select bg-dark text-white border-0">
+                                        <option value="">-- Select City --</option>
+                                        <option value="An Giang">An Giang</option>
+                                        <option value="Ba Ria Vung Tau">Ba Ria Vung Tau</option>
+                                        <option value="Bac Giang">Bac Giang</option>
+                                        <option value="Bac Kan">Bac Kan</option>
+                                        <option value="Bac Lieu">Bac Lieu</option>
+                                        <option value="Bac Ninh">Bac Ninh</option>
+                                        <option value="Ben Tre">Ben Tre</option>
+                                        <option value="Binh Dinh">Binh Dinh</option>
+                                        <option value="Binh Duong">Binh Duong</option>
+                                        <option value="Binh Phuoc">Binh Phuoc</option>
+                                        <option value="Binh Thuan">Binh Thuan</option>
+                                        <option value="Ca Mau">Ca Mau</option>
+                                        <option value="Cao Bang">Cao Bang</option>
+                                        <option value="Can Tho">Can Tho</option>
+                                        <option value="Da Nang">Da Nang</option>
+                                        <option value="Dak Lak">Dak Lak</option>
+                                        <option value="Dak Nong">Dak Nong</option>
+                                        <option value="Dien Bien">Dien Bien</option>
+                                        <option value="Dong Nai">Dong Nai</option>
+                                        <option value="Dong Thap">Dong Thap</option>
+                                        <option value="Gia Lai">Gia Lai</option>
+                                        <option value="Ha Giang">Ha Giang</option>
+                                        <option value="Ha Nam">Ha Nam</option>
+                                        <option value="Ha Noi">Ha Noi</option>
+                                        <option value="Ha Tinh">Ha Tinh</option>
+                                        <option value="Hai Duong">Hai Duong</option>
+                                        <option value="Hai Phong">Hai Phong</option>
+                                        <option value="Hau Giang">Hau Giang</option>
+                                        <option value="Hoa Binh">Hoa Binh</option>
+                                        <option value="Hung Yen">Hung Yen</option>
+                                        <option value="Khanh Hoa">Khanh Hoa</option>
+                                        <option value="Kien Giang">Kien Giang</option>
+                                        <option value="Kon Tum">Kon Tum</option>
+                                        <option value="Lai Chau">Lai Chau</option>
+                                        <option value="Lam Dong">Lam Dong</option>
+                                        <option value="Lang Son">Lang Son</option>
+                                        <option value="Lao Cai">Lao Cai</option>
+                                        <option value="Long An">Long An</option>
+                                        <option value="Nam Dinh">Nam Dinh</option>
+                                        <option value="Nghe An">Nghe An</option>
+                                        <option value="Ninh Binh">Ninh Binh</option>
+                                        <option value="Ninh Thuan">Ninh Thuan</option>
+                                        <option value="Phu Tho">Phu Tho</option>
+                                        <option value="Phu Yen">Phu Yen</option>
+                                        <option value="Quang Binh">Quang Binh</option>
+                                        <option value="Quang Nam">Quang Nam</option>
+                                        <option value="Quang Ngai">Quang Ngai</option>
+                                        <option value="Quang Ninh">Quang Ninh</option>
+                                        <option value="Quang Tri">Quang Tri</option>
+                                        <option value="Soc Trang">Soc Trang</option>
+                                        <option value="Son La">Son La</option>
+                                        <option value="Tay Ninh">Tay Ninh</option>
+                                        <option value="Thai Binh">Thai Binh</option>
+                                        <option value="Thai Nguyen">Thai Nguyen</option>
+                                        <option value="Thanh Hoa">Thanh Hoa</option>
+                                        <option value="Thua Thien Hue">Thua Thien Hue</option>
+                                        <option value="Tien Giang">Tien Giang</option>
+                                        <option value="TP.HCM">TP.HCM</option>
+                                        <option value="Tra Vinh">Tra Vinh</option>
+                                        <option value="Tuyen Quang">Tuyen Quang</option>
+                                        <option value="Vinh Long">Vinh Long</option>
+                                        <option value="Vinh Phuc">Vinh Phuc</option>
+                                        <option value="Yen Bai">Yen Bai</option>
+                                    </select>
+                                    <label for="City">City</label>
+                                </div>
+
+
+                                <div class="form-floating mb-3">
+                                    <input asp-for="RecommendLocation" class="form-control bg-dark text-white border-0" placeholder="Recommend Location" />
+                                    <label for="RecommendLocation">Recommend Location</label>
+                                </div>
+
+                                <div class="form-floating mb-3">
+                                    <select asp-for="Status" class="form-select bg-dark text-white border-0">
+                                        <option value="Active">Active</option>
+                                        <option value="Inactive">Inactive</option>
+                                    </select>
+                                    <label for="Status">Status</label>
+                                </div>
+
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Link" class="form-control bg-dark text-white border-0" placeholder="Link location" />
+                                    <label for="RecommendLocation">Link</label>
+                                </div>
+                                @* <div class="form-floating mb-4"> *@
+                                @*     <input asp-for="CreateAt" type="datetime-local" class="form-control bg-dark text-white border-0" /> *@
+                                @*     <label for="CreateAt">Create At</label> *@
+                                @* </div> *@
+
+                                <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+                                <a href="/Admin/Location/ListGymAndYoga" class="btn btn-outline-light w-100 mt-2">Back to List</a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table End -->
+            <!-- Footer Start -->
+            <div class="container-fluid pt-4 px-4">
+                <div class="bg-secondary rounded-top p-4">
+                    <div class="row">
+                        <div class="col-12 col-sm-6 text-center text-sm-start">
+                            &copy; <a href="#">Your Site Name</a>, All Right Reserved.
+                        </div>
+                        <div class="col-12 col-sm-6 text-center text-sm-end">
+                            <!--/*** This template is free as long as you keep the footer author’s credit link/attribution link/backlink. If you'd like to use the template without the footer author’s credit link/attribution link/backlink, you can purchase the Credit Removal License from "https://htmlcodex.com/credit-removal". Thank you for your support. ***/-->
+                            Designed By <a href="https://htmlcodex.com">HTML Codex</a>
+                            <br>Distributed By: <a href="https://themewagon.com" target="_blank">ThemeWagon</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Footer End -->
+        </div>
+        <!-- Content End -->
+        <!-- Back to Top -->
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/admin/lib/chart/chart.min.js"></script>
+    <script src="~/admin/lib/easing/easing.min.js"></script>
+    <script src="~/admin/lib/waypoints/waypoints.min.js"></script>
+    <script src="~/admin/lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment-timezone.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="js/main.js"></script>
+</body>
+
+</html>
+

@@ -1,0 +1,101 @@
+﻿@model List<GFY_GymForYou.Models.DTOs.MessageDTO>
+@using System.Text.Json
+@using GFY_GymForYou.Models.DTOs
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Tin nhắn";
+
+    var sessionJson = HttpContextAccessor.HttpContext?.Session.GetString("UserInfo");
+    AccountDTO userInfo = !string.IsNullOrEmpty(sessionJson)
+        ? JsonSerializer.Deserialize<AccountDTO>(sessionJson)
+        : null;
+
+    var trainerId = ViewBag.TrainerId;
+}
+
+<h2 class="text-white">Cuộc trò chuyện với HLV</h2>
+
+<div class="chat-box" style="max-height: 400px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; background-color: #000; color: white;">
+    @if (Model != null && Model.Count > 0)
+    {
+        foreach (var message in Model)
+        {
+            var isMe = message.SenderId == userInfo?.Id;
+            <div style="margin-bottom: 10px; text-align:@(isMe ? "right" : "left")">
+                <div style="display: inline-block; padding: 10px 15px; border-radius: 10px; background-color:@(isMe ? "#f34e3a" : "#333"); max-width: 70%; color: white;">
+                    <strong>@message.SenderRole:</strong> @message.Content
+                    <div style="font-size: 0.8em; color: #ddd; text-align: right;">
+                        @message.SentAt.ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-white">Chưa có tin nhắn nào.</div>
+    }
+</div>
+
+<hr class="border-light" />
+
+@if (userInfo != null)
+{
+    <form method="post" asp-controller="Chat" asp-action="SendMessage">
+        <input type="hidden" name="ConversationId" value="@Model.FirstOrDefault()?.ConversationId" />
+        <input type="hidden" name="SenderId" value="@userInfo.Id" />
+        <input type="hidden" name="SenderRole" value="@userInfo.RoleName" />
+        <input type="hidden" name="CustomerId" value="@ViewBag.CustomerId" />
+        <input type="hidden" name="TrainerId" value="@ViewBag.TrainerId" />
+
+        <div class="form-group">
+            <textarea name="Content" class="form-control" rows="3" placeholder="Nhập tin nhắn..." required></textarea>
+        </div>
+        <br />
+        <button type="submit" class="btn" style="background-color: #f34e3a; color: white;">Gửi</button>
+    </form>
+}
+else
+{
+    <div class="alert alert-danger">Vui lòng đăng nhập để gửi tin nhắn.</div>
+}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<script>
+    const userRole = "@userInfo?.RoleName";
+    const groupName = "conversation-@Model.FirstOrDefault()?.ConversationId";
+
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/chathub")
+        .build();
+
+    connection.start().then(() => {
+        console.log("✅ SignalR connected");
+        connection.invoke("JoinGroup", groupName)
+            .then(() => console.log("✅ Joined group: " + groupName))
+            .catch(err => console.error("❌ JoinGroup error:", err));
+    }).catch(err => console.error("❌ Connection error:", err));
+
+    connection.on("ReceiveMessage", function (senderRole, message, time) {
+        console.log("📩 New message from", senderRole, message);
+
+        const container = document.querySelector(".chat-box");
+        const div = document.createElement("div");
+        div.style.textAlign = senderRole === userRole ? "right" : "left";
+
+        const msg = document.createElement("div");
+        msg.style.display = "inline-block";
+        msg.style.padding = "10px 15px";
+        msg.style.borderRadius = "10px";
+        msg.style.backgroundColor = senderRole === userRole ? "#f34e3a" : "#333";
+        msg.style.color = "white";
+        msg.style.maxWidth = "70%";
+        msg.innerHTML = `<strong>${senderRole}:</strong> ${message}
+                         <div style='font-size: 0.8em; color: #ddd; text-align: right;'>${time}</div>`;
+
+        div.appendChild(msg);
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    });
+</script>

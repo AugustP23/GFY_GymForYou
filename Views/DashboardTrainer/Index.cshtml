@@ -1,0 +1,464 @@
+﻿```html
+@using GFY_GymForYou.Models.DTOs
+@model GFY_GymForYou.Models.DTOs.SurpriseDto
+
+@{
+    ViewData["Title"] = "Manage Trainers";
+    Layout = "~/Views/Shared/_ViewTrainer.cshtml";
+
+    var userJson = Context.Session.GetString("UserInfo");
+    var user = string.IsNullOrEmpty(userJson)
+        ? null
+        : System.Text.Json.JsonSerializer.Deserialize<GFY_GymForYou.Models.DTOs.AccountDTO>(userJson);
+    var avatar = user?.Img ?? "Main_Avatar.jpg";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Dashboard - Trainer GymForYou</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <style>
+        @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+    <!-- Favicon -->
+    <link href="img/favicon.ico" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/admin/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~admin/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="~/admin/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="~/admin/css/style.css" rel="stylesheet">
+</head>
+
+<style>
+    .trainer-container {
+        padding: 2rem 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .trainer-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        background: #fff;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .trainer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+        }
+
+    .card-header {
+        background: linear-gradient(90deg, #007bff 0%, #00c4ff 100%);
+        border-bottom: none;
+        padding: 1.5rem;
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+
+        .card-header h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+    .btn-add {
+        background-color: #ffffff;
+        color: #007bff;
+        border: 1px solid #007bff;
+        border-radius: 20px;
+        padding: 0.5rem 1.2rem;
+        transition: all 0.3s ease;
+    }
+
+        .btn-add:hover {
+            background-color: #007bff;
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+    .custom-table {
+        background-color: #fff;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        margin-bottom: 0;
+    }
+
+        .custom-table th,
+        .custom-table td {
+            padding: 1rem;
+            vertical-align: middle;
+            font-size: 0.95rem;
+        }
+
+        .custom-table thead th {
+            background-color: #2c3e50 !important;
+            color: #fff;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .custom-table tbody tr {
+            transition: background-color 0.3s ease;
+        }
+
+            .custom-table tbody tr:hover {
+                background-color: #f1f3f5;
+            }
+
+            .custom-table tbody tr td {
+                border-bottom: 1px solid #e9ecef;
+            }
+
+    .trainer-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid #007bff;
+        transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+        .trainer-img:hover {
+            transform: scale(1.1);
+            border-color: #00c4ff;
+        }
+
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.5rem 1rem;
+        border-radius: 12px;
+        transition: transform 0.3s ease;
+    }
+
+        .badge.bg-success {
+            background-color: #28a745 !important;
+        }
+
+        .badge.bg-secondary {
+            background-color: #6c757d !important;
+        }
+
+        .badge:hover {
+            transform: scale(1.05);
+        }
+
+    .form-select-sm {
+        padding: 0.3rem 0.6rem;
+        border-radius: 10px;
+        border: 1px solid #ced4da;
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+
+        .form-select-sm:hover {
+            background-color: #e9ecef;
+        }
+
+    .btn-outline-info {
+        border-color: #17a2b8;
+        color: #17a2b8;
+        border-radius: 10px;
+        padding: 0.3rem 0.8rem;
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-info:hover {
+            background-color: #17a2b8;
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+    .alert {
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    @@media (max-width: 768px) {
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .custom-table th,
+        .custom-table td {
+            min-width: 120px;
+            font-size: 0.9rem;
+        }
+
+        .d-flex.gap-2 {
+            flex-wrap: wrap;
+            gap: 0.5rem !important;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<body>
+    <div class="content">
+        <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+            <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+                <h2 class="text-primary mb-0"><i class="fa fa-user-edit"></i></h2>
+            </a>
+            <a href="#" class="sidebar-toggler flex-shrink-0">
+                <i class="fa fa-bars"></i>
+            </a>
+            <div class="navbar-nav align-items-center ms-auto">
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fa fa-envelope me-lg-2"></i>
+                        <span class="d-none d-lg-inline-flex">Message</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                        <a href="#" class="dropdown-item">
+                            <div class="d-flex align-items-center">
+                                <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                <div class="ms-2">
+                                    <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                    <small>15 minutes ago</small>
+                                </div>
+                            </div>
+                        </a>
+                        <hr class="dropdown-divider">
+                        <a href="#" class="dropdown-item text-center">See all message</a>
+                    </div>
+                </div>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fa fa-bell me-lg-2"></i>
+                        <span class="d-none d-lg-inline-flex">Notification</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                        <a href="#" class="dropdown-item">
+                            <h6 class="fw-normal mb-0">Profile updated</h6>
+                            <small>15 minutes ago</small>
+                        </a>
+                        <hr class="dropdown-divider">
+                        <a href="#" class="dropdown-item text-center">See all notifications</a>
+                    </div>
+                </div>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                        <img class="rounded-circle me-lg-2" src="@Url.Content($"~/uploads/{avatar}")"
+                             alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                        <span class="d-none d-lg-inline-flex">@user?.Fullname</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                        <a href="/Home/Index" class="dropdown-item">Home</a>
+                        <a href="/Profile/Details" class="dropdown-item">My Profile</a>
+                        <a href="#" class="dropdown-item">Settings</a>
+                        <form action="/Authentication/Logout" method="get" style="margin: 0; padding: 0;">
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="fa fa-sign-out-alt"></i>
+                                <span>Log Out</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="trainer-container">
+            <div class="container mt-4">
+                <header class="flex justify-between items-center mb-6">
+                    
+                    
+                </header>
+
+                <section class="bg-black rounded-lg shadow p-4 flex flex-col justify-between grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4 mb-4 overflow-hidden">
+                    <div class="bg-[#1a1a1a] rounded-lg shadow p-4 flex flex-col justify-between h-full">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <p class="text-[#f59e0b] font-extrabold text-lg">@ViewBag.TotalRevenue.ToString("C", new System.Globalization.CultureInfo("vi-VN"))</p>
+                                <p class="text-white text-xs font-semibold">All Earnings</p>
+                            </div>
+                            <div>
+                                <i class="fas fa-coins text-[#f59e0b] text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="bg-[#f59e0b] rounded-b-lg px-3 py-1 flex justify-between items-center text-black text-xs font-medium">
+                            @* //<span>10% changes on profit</span> *@
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#1a1a1a] rounded-lg shadow p-4 flex flex-col justify-between h-full">
+                        <div>
+                            <p class="text-[11px] text-[#5f6673] mt-1">
+                                @if (ViewBag.Message != null)
+                                {
+                                    <div style="display:none" class="alert alert-@(ViewBag.MessageType == "error" ? "danger" : "success")">
+                                        @ViewBag.Message
+                                    </div>
+                                }
+
+                                <div>
+                                    <p style="color:White" class="text-[16px] font-semibold text-[#1e2022]">Number of likes</p>
+                                    <p><strong>@ViewBag.SurpriseCount</strong></p>
+                                </div>
+                            </p>
+                        </div>
+                        <div class="bg-[#e6edff] rounded-full w-10 h-10 flex items-center justify-center">
+                            <i class="fas fa-user text-[#3b82f6] text-[18px]"></i>
+                        </div>
+                    </div>
+                </section>
+
+                @* <h4>Pending Users</h4> *@
+                @* @if (ViewBag.PendingAccounts != null && ((List<SurpriseDto>)ViewBag.PendingAccounts).Count > 0) *@
+                @* { *@
+                @*     <table class="table table-bordered"> *@
+                @*         <thead> *@
+                @*             <tr> *@
+                @*                 <th>Username</th> *@
+                @*                 <th>Email</th> *@
+                @*                 <th>Phone</th> *@
+                @*                 <th>Registration Date</th> *@
+                @*                 <th>Status</th> *@
+                @*                 <th>Actions</th> *@
+                @*             </tr> *@
+                @*         </thead> *@
+                @*         <tbody> *@
+                @*             @foreach (var item in ViewBag.PendingAccounts) *@
+                @*             { *@
+                @*                 <tr> *@
+                @*                     <td>@item.AccountName</td> *@
+                @*                     <td>@item.Mail</td> *@
+                @*                     <td>@item.Phone</td> *@
+                @*                     <td>@item.CreatedAt.ToString("dd/MM/yyyy")</td> *@
+                @*                     <td>@item.Status</td> *@
+                @*                     <td> *@
+                @*                         <form asp-action="Approve" asp-controller="DashboardTrainer" method="post" style="display:inline;"> *@
+                @*                             <input type="hidden" name="id" value="@item.ID" /> *@
+                @*                             <button type="submit" class="btn btn-success btn-sm" title="Approve">✓</button> *@
+                @*                         </form> *@
+                @*                         <form asp-action="Reject" asp-controller="DashboardTrainer" method="post" style="display:inline; margin-left:5px;"> *@
+                @*                             <input type="hidden" name="id" value="@item.ID" /> *@
+                @*                             <button type="submit" class="btn btn-danger btn-sm" title="Reject" onclick="return confirm('Are you sure you want to reject and remove this user?');">✕</button> *@
+                @*                         </form> *@
+                @*                     </td> *@
+                @*                 </tr> *@
+                @*             } *@
+                @*         </tbody> *@
+                @*     </table> *@
+                @* } *@
+                @* else *@
+                @* { *@
+                @*     <p>No users are pending approval.</p> *@
+                @* } *@
+
+                <hr />
+                <h4>List of people who liked you</h4>
+                @if (ViewBag.SurpriseAccounts != null && ((List<SurpriseDto>)ViewBag.SurpriseAccounts).Count > 0)
+                {
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Registration Date</th>
+                                <th>Status</th>
+                                <th style="display:none">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in ViewBag.SurpriseAccounts)
+                            {
+                                <tr>
+                                    <td>@item.AccountName</td>
+                                    <td>@item.Mail</td>
+                                    <td>@item.Phone</td>
+                                    <td>@item.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.Status</td>
+                                    <td style="display:none">
+                                        <form asp-action="Reject" asp-controller="DashboardTrainer" method="post" style="display:inline; margin-left:5px;">
+                                            <input type="hidden" name="id" value="@item.ID" />
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Reject" onclick="return confirm('Are you sure you want to reject and remove this user?');">✕</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <p>No users have been approved.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+        <script>
+            function confirmDelete(name) {
+                return confirm(`Are you sure you want to delete trainer ${name}?`);
+            }
+
+            const ctx = document.getElementById('registrationPieChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['New Users', 'Returning Users'],
+                    datasets: [{
+                        label: 'User Count',
+                        data: [@ViewBag.NewRegistrations, @ViewBag.OldRegistrations],
+                        backgroundColor: ['#4CAF50', '#FFC107'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Ratio of New and Returning Users'
+                        },
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        </script>
+    }
+</body>
+</html>
+```

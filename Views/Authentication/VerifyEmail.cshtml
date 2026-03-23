@@ -1,0 +1,170 @@
+﻿@{
+    ViewBag.Title = "Verify Email";
+    var email = ViewBag.Email as string;
+}
+
+@model GFY_GymForYou.Models.DTOs.OtpRequest
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Xác nhận Email - GymForYou</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <link href="~/img/logo/logoGFY_1.jpg" rel="icon">
+
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="~/admin/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~/admin/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+    <link href="~/admin/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/admin/css/style.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: url('/img/background/istockphoto-2155181028-640x640.jpg') no-repeat center center fixed;
+            background-size: cover;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid position-relative d-flex p-0">
+        <div class="container-fluid">
+            <div class="row h-100 align-items-center justify-content-center" style="min-height: 100vh;">
+                <div class="col-12 col-sm-8 col-md-6 col-lg-5 col-xl-4">
+                    <div class="bg-secondary rounded p-4 p-sm-5 my-4 mx-3">
+                        <h3 class="text-center text-white mb-4">Verify Email</h3>
+
+                        @if (ViewBag.Message != null)
+                        {
+                            <div class="alert alert-danger mt-2">@ViewBag.Message</div>
+                        }
+
+                        <p class="text-light mb-3">We have sent OTP code to <strong>@email</strong>. Please enter the code below:</p>
+                        
+                        <div class="mb-3 text-light">
+                            OTP code will expire in: <span id="otp-timer">05:00</span>
+                        </div>
+
+                        <form asp-action="VerifyEmail" method="post" id="otpForm">
+                            <input type="hidden" name="Email" value="@email" />
+                            <input type="hidden" name="Otp" id="otp-hidden" />
+
+                            <div class="d-flex justify-content-between gap-2 mb-4" id="otp-inputs">
+                                @for (int i = 0; i < 6; i++)
+                                {
+                                    <input type="text"
+                                           class="form-control text-center otp-digit"
+                                           maxlength="1"
+                                           inputmode="numeric"
+                                           pattern="[0-9]*"
+                                           required
+                                           style="width: 45px; font-size: 1.5rem;" />
+                                }
+                            </div>
+
+                            <button type="submit" class="btn btn-primary py-3 w-100 mb-3">Confirm</button>
+                        </form>
+
+                        @if (TempData.Peek("ShowResend")?.ToString() == "true")
+                        {
+                            <form asp-action="ResendOtp" method="post">
+                                <input type="hidden" name="email" value="@email" />
+                                <button id="resend-btn" type="submit" class="btn btn-warning py-2 w-100 mt-2" disabled>v (30s)</button>
+                            </form>
+                        }
+
+                        @if (TempData["Message"] != null)
+                        {
+                            <div class="alert alert-info mt-2">@TempData["Message"]</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/admin/lib/chart/chart.min.js"></script>
+    <script src="~/admin/lib/easing/easing.min.js"></script>
+    <script src="~/admin/lib/waypoints/waypoints.min.js"></script>
+    <script src="~/admin/lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment-timezone.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
+    <script src="~/admin/js/main.js"></script>
+
+    <script>
+        // Countdown OTP 60s
+        let otpSeconds = 300;
+        let otpTimerEl = document.getElementById("otp-timer");
+        let otpInterval = setInterval(() => {
+            otpSeconds--;
+            let minutes = Math.floor(otpSeconds / 60).toString().padStart(2, '0');
+            let seconds = (otpSeconds % 60).toString().padStart(2, '0');
+            otpTimerEl.textContent = `${minutes}:${seconds}`;
+
+            if (otpSeconds <= 0) {
+                clearInterval(otpInterval);
+                otpTimerEl.textContent = "EXPIRED";
+            }
+        }, 1000);
+
+        // Resend button timer 30s
+        let resendSeconds = 30;
+        const resendBtn = document.getElementById("resend-btn");
+        let resendInterval = setInterval(() => {
+            resendSeconds--;
+            resendBtn.textContent = `Send the OTP code back (${resendSeconds}s)`;
+            if (resendSeconds <= 0) {
+                clearInterval(resendInterval);
+                resendBtn.disabled = false;
+                resendBtn.textContent = "Send the OTP code back";
+            }
+        }, 1000);
+    </script>
+
+    <script>
+        const inputs = document.querySelectorAll(".otp-digit");
+        const hiddenInput = document.getElementById("otp-hidden");
+        const form = document.getElementById("otpForm");
+
+        inputs.forEach((input, index) => {
+            input.addEventListener("input", () => {
+                // Chỉ nhận số
+                input.value = input.value.replace(/[^0-9]/g, '');
+
+                if (input.value.length === 1 && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+
+                // Gộp giá trị các ô vào input hidden
+                let otpCode = Array.from(inputs).map(i => i.value).join('');
+                hiddenInput.value = otpCode;
+            });
+
+            // Di chuyển ngược nếu nhấn Backspace
+            input.addEventListener("keydown", (e) => {
+                if (e.key === "Backspace" && input.value === "" && index > 0) {
+                    inputs[index - 1].focus();
+                }
+            });
+        });
+
+        form.addEventListener("submit", (e) => {
+            const otpCode = Array.from(inputs).map(i => i.value).join('');
+            hiddenInput.value = otpCode;
+
+            if (otpCode.length !== 6) {
+                e.preventDefault();
+                alert("Please enter all 6 otp digits.");
+            }
+        });
+    </script>
+
+
+</body>
+</html>

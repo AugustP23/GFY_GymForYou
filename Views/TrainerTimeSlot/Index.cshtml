@@ -1,0 +1,881 @@
+﻿@model GFY_GymForYou.Models.ViewModels.PagedSlotResult
+
+@{
+    ViewData["Title"] = "List of TimeSlots";
+    Layout = "~/Views/Shared/_ViewTrainer.cshtml";
+    int trainerId = ViewBag.TrainerId;
+
+    var today = ViewBag.StartDate ?? DateTime.Today;
+    var startOfWeek = today.AddDays(-(int)today.DayOfWeek + (int)DayOfWeek.Monday); // Start from Monday
+
+    var daysOfWeekDates = Enumerable.Range(0, 7)
+        .Select(i => new
+        {
+            Name = System.Globalization.CultureInfo.GetCultureInfo("en-US").DateTimeFormat.GetDayName(startOfWeek.AddDays(i).DayOfWeek),
+            Date = startOfWeek.AddDays(i)
+        }).ToList();
+
+    var dayMap = daysOfWeekDates.ToDictionary(d => d.Date.Date, d => d.Name);
+    var allSlots = Model.Items
+        .OrderBy(s => s.StartTime)
+        .Select(s => new { s.StartTime, s.EndTime })
+        .Distinct()
+        .ToList();
+
+    var groupedSlots = Model.Items
+        .GroupBy(s => new { s.Date.Value.Date, s.StartTime, s.EndTime })
+        .ToDictionary(g => g.Key, g => g.First());
+
+
+    var userJson = Context.Session.GetString("UserInfo");
+    var user = string.IsNullOrEmpty(userJson)
+        ? null
+        : System.Text.Json.JsonSerializer.Deserialize<GFY_GymForYou.Models.DTOs.AccountDTO>(userJson);
+    var avatar = user?.Img ?? "Main_Avatar.jpg";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sales Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="~/img/logo/favicon_1.png" rel="icon">
+
+
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/admin/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~/admin/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="~/admin/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="~/admin/css/style.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url('/images/2.jpg') no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+            body::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.3);
+                backdrop-filter: blur(5px);
+                z-index: 0;
+            }
+
+        .table-container {
+            margin: 20px auto;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            max-width: 90%;
+            animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 1;
+            background-color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-slot {
+            background-color: rgba(236, 240, 241, 0.8);
+            color: #7f8c8d;
+            border: 1px solid #dfe6e9;
+        }
+
+        .selected-slot {
+            background: linear-gradient(135deg, #f34e3a, #e74c3c) !important;
+            color: white;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slot {
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            border: 1px solid rgba(223, 230, 233, 0.8);
+            position: relative;
+        }
+
+            .slot:hover {
+                background: linear-gradient(135deg, #e74c3c, #f34e3a);
+                transform: scale(1.05) translateY(-2px);
+                box-shadow: 0 4px 12px rgba(243, 78, 58, 0.3);
+            }
+
+        .done-slot {
+            background: linear-gradient(135deg, #6c757d, #5a6268) !important;
+            color: white;
+            cursor: pointer;
+            opacity: 0.95;
+            border: 1px solid rgba(74, 81, 84, 0.7);
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            border-radius: 4px;
+        }
+
+        .table {
+            background-color: rgba(255, 255, 255, 0.85);
+            font-size: 0.95rem;
+        }
+
+            .table thead th {
+                background: linear-gradient(90deg, #2c3e50, #34495e);
+                color: #ffffff;
+                font-weight: 600;
+                padding: 0.7rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+        .btn-success {
+            background: linear-gradient(135deg, #f34e3a, #e74c3c) !important;
+            border-color: rgba(243, 78, 58, 0.8);
+            padding: 0.6rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 8px;
+            text-transform: uppercase;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+            .btn-success:hover {
+                background: linear-gradient(135deg, #e74c3c, #f34e3a) !important;
+                border-color: #e74c3c;
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(243, 78, 58, 0.4);
+            }
+
+        #total-price {
+            color: #2c3e50;
+            font-weight: 500;
+            font-size: 1.2rem;
+            margin-right: 20px;
+            padding: 0.5rem 1rem;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 6px;
+            display: inline-block;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .pagination .page-link {
+            color: #f34e3a;
+            font-size: 0.9rem;
+            border-radius: 50%;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+
+        .pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-color: rgba(44, 62, 80, 0.8);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .pagination .page-link:hover {
+            background: linear-gradient(135deg, #f34e3a, #e74c3c);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .slot-actions {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            display: none;
+            gap: 5px;
+        }
+
+        td.slot:hover .slot-actions, td.done-slot:hover .slot-actions {
+            display: flex;
+        }
+
+        .details-icon {
+            color: white;
+            font-size: 1rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            padding: 5px;
+        }
+
+            .details-icon:hover {
+                background-color: rgba(0, 0, 0, 0.7);
+            }
+
+        @@media (max-width: 768px) {
+            .table-container {
+                margin: 10px;
+                max-width: 100%;
+            }
+
+            .table {
+                font-size: 0.85rem;
+            }
+
+            .slot, .done-slot {
+                padding: 0.4rem;
+                font-size: 0.8rem;
+            }
+
+            .btn-success {
+                padding: 0.5rem 1.4rem;
+                font-size: 0.9rem;
+            }
+
+            #total-price {
+                font-size: 1rem;
+                margin-right: 10px;
+            }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid position-relative d-flex p-0">
+        <div class="content">
+            <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+                <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+                    <h2 class="text-primary mb-0"><i class="fa fa-user-edit"></i></h2>
+                </a>
+                <a href="#" class="sidebar-toggler flex-shrink-0">
+                    <i class="fa fa-bars"></i>
+                </a>
+                <div class="navbar-nav align-items-center ms-auto">
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-envelope me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Message</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                        <small>15 minutes ago</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all message</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-bell me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Notification</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">Profile updated</h6>
+                                <small>15 minutes ago</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all notifications</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <img class="rounded-circle me-lg-2" src="@Url.Content($"~/uploads/{avatar}")"
+                                 alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                            <span class="d-none d-lg-inline-flex">@user?.Fullname</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="/Home/Index" class="dropdown-item">Home</a>
+                            <a href="/Profile/Details" class="dropdown-item">My Profile</a>
+                            <a href="#" class="dropdown-item">Settings</a>
+                            <form action="/Authentication/Logout" method="get" style="margin: 0; padding: 0;">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa fa-sign-out-alt"></i>
+                                    <span>Log Out</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <div class="table-container">
+
+                <h2 class="text-center mb-4" style="color: #2c3e50; font-weight: 600;">List of Trainer's TimeSlots</h2>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @ViewBag.Error
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                else if (Model == null || !Model.Items.Any())
+                {
+                    <p>No time slots available.</p>
+                }
+                else
+                {
+                    <table class="table table-bordered text-center">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="vertical-align: middle;">Time Slot</th>
+                                @foreach (var item in daysOfWeekDates)
+                                {
+                                    <th>@item.Name</th>
+                                }
+                            </tr>
+                            <tr>
+                                @foreach (var item in daysOfWeekDates)
+                                {
+                                    <th>@item.Date.ToString("dd/MM")</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var slotTime in allSlots)
+                            {
+                                <tr>
+                                    <td>@slotTime.StartTime.ToString(@"hh\:mm") - @slotTime.EndTime.ToString(@"hh\:mm")</td>
+                                    @foreach (var item in daysOfWeekDates)
+                                    {
+                                        var key = new { Date = ((DateTime)item.Date).Date, StartTime = slotTime.StartTime, EndTime = slotTime.EndTime };
+                                        if (groupedSlots.TryGetValue(key, out var slot))
+                                        {
+                                            var cssClass = slot.Status == "Booked" ? "done-slot" :
+                                            slot.Status == "Available" ? "slot" : "empty-slot";
+                                            <td class="@cssClass position-relative" data-status="@slot.Status">
+                                                <div class="slot-content">
+                                                    @slot.Status<br />
+                                                    @slot.Price.ToString("C0", new System.Globalization.CultureInfo("vi-VN"))
+                                                </div>
+                                                <div class="slot-actions" data-id="@slot.ID" data-trainer="@slot.TrainerID"
+                                                     data-date="@slot.Date?.ToString("yyyy-MM-dd")"
+                                                     data-start="@slot.StartTime.ToString(@"hh\:mm")"
+                                                     data-end="@slot.EndTime.ToString(@"hh\:mm")"
+                                                     data-price="@slot.Price">
+                                                    @if (slot.Status == "Booked")
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-outline-primary details-icon" title="View Booking Details" onclick="showBookingDetailsModal(@slot.ID)">
+                                                            <i class="bi bi-info-circle"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-warning edit-slot">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </button>
+                                                        <button type="button" class="btn btn-sm btn-danger delete-slot">
+                                                            <i class="bi bi-x"></i>
+                                                        </button>
+                                                    }
+                                                </div>
+                                            </td>
+                                        }
+                                        else
+                                        {
+                                            <td class="empty-slot">-</td>
+                                        }
+                                    }
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+
+                <div class="d-flex justify-content-end mb-3">
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createModal">
+                        Create New Slot
+                    </button>
+                </div>
+
+
+                @if (ViewBag.TotalPages > 1)
+                {
+                    <nav aria-label="Pagination" class="mt-4 d-flex justify-content-center">
+                        <ul class="pagination">
+                            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", "TrainerTimeSlot", new { trainerId = trainerId, page = i })">
+                                        Week @i
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            </div>
+            </div>
+            </div>
+    
+
+    <!-- Create Modal -->
+    <div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form asp-action="Create" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="createModalLabel">Create New TimeSlot</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="TrainerID" value="@trainerId" />
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input style="background-color:#fff" type="date" name="Date" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Start Time</label>
+                            <input style="background-color:#fff" type="time" name="StartTime" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">End Time</label>
+                            <input style="background-color:#fff" type="time" name="EndTime" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Price</label>
+                            <input style="background-color:#fff" type="number" name="Price" class="form-control" step="10000" required />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Save</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" id="editSlotId" name="ID" />
+                    <input type="hidden" id="editTrainerId" name="TrainerID" />
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editModalLabel">Edit TimeSlot</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input style="background-color:#fff" type="date" name="Date" id="editDate" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Start Time</label>
+                            <input style="background-color:#fff" type="time" name="StartTime" id="editStartTime" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">End Time</label>
+                            <input style="background-color:#fff" type="time" name="EndTime" id="editEndTime" class="form-control" required />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Price</label>
+                            <input style="background-color:#fff" type="number" name="Price" id="editPrice" class="form-control" step="10000" required />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Update</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div class="modal fade" id="bookingDetailsModal" tabindex="-1" aria-labelledby="bookingDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bookingDetailsModalLabel">Booking Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="booking-details-content"></div>
+                    <div id="booking-error" class="alert alert-danger d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Get list of slots from Model.Items
+            var existingSlots = [];
+        @foreach (var slot in Model.Items)
+        {
+            @:existingSlots.push({
+            @:    id: '@slot.ID',
+            @:    date: '@slot.Date.Value.ToString("yyyy-MM-dd")',
+            @:    startTime: '@slot.StartTime.ToString(@"hh\:mm")',
+            @:    endTime: '@slot.EndTime.ToString(@"hh\:mm")',
+            @:    status: '@slot.Status'
+            @:});
+        }
+
+            // Validate displayed slots
+            var slotErrors = [];
+            var slotsByDate = {};
+            existingSlots.forEach(function(slot) {
+                var startDateTime = new Date(`2000-01-01T${slot.startTime}`);
+                var endDateTime = new Date(`2000-01-01T${slot.endTime}`);
+                var minStartTime = new Date(`2000-01-01T07:00`);
+                var maxEndTime = new Date(`2000-01-01T20:00`);
+                var slotDate = new Date(slot.date);
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                // Check time between 07:00 and 20:00
+                if (startDateTime < minStartTime || endDateTime > maxEndTime) {
+                    slotErrors.push(`Slot ID ${slot.id}: Time must be between 07:00 and 20:00.`);
+                }
+                // Check EndTime > StartTime
+                if (endDateTime <= startDateTime) {
+                    slotErrors.push(`Slot ID ${slot.id}: End time must be greater than start time.`);
+                }
+                // Check minimum duration of 1 hour 30 minutes
+                var duration = (endDateTime - startDateTime) / (1000 * 60);
+                if (duration < 90) {
+                    slotErrors.push(`Slot ID ${slot.id}: Duration must be at least 1 hour 30 minutes.`);
+                }
+                // Check valid date
+                // if (slotDate < today) {
+                //     slotErrors.push(`Slot ID ${slot.id}: Date must be today or in the future.`);
+                // }
+                // Group slots by date for overlap checking
+                if (!slotsByDate[slot.date]) {
+                    slotsByDate[slot.date] = [];
+                }
+                slotsByDate[slot.date].push(slot);
+            });
+
+            // Check for overlapping slots on the same day
+            Object.keys(slotsByDate).forEach(function(date) {
+                var slots = slotsByDate[date];
+                for (var i = 0; i < slots.length; i++) {
+                    for (var j = i + 1; j < slots.length; j++) {
+                        var slot1 = slots[i];
+                        var slot2 = slots[j];
+                        var start1 = new Date(`2000-01-01T${slot1.startTime}`);
+                        var end1 = new Date(`2000-01-01T${slot1.endTime}`);
+                        var start2 = new Date(`2000-01-01T${slot2.startTime}`);
+                        var end2 = new Date(`2000-01-01T${slot2.endTime}`);
+                        if (
+                            (start1 >= start2 && start1 < end2) ||
+                            (end1 > start2 && end1 <= end2) ||
+                            (start1 <= start2 && end1 >= end2)
+                        ) {
+                            slotErrors.push(`Slot ID ${slot1.id} overlaps with Slot ID ${slot2.id} on ${date}.`);
+                        }
+                    }
+                }
+            });
+
+            // Display errors if any
+            if (slotErrors.length > 0) {
+                var errorHtml = '<div class="alert alert-danger alert-dismissible fade show" role="alert">' +
+                    slotErrors.join('<br>') +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+                $('.table-container').prepend(errorHtml);
+            }
+
+            // Handle create form submission
+            $('#createModal form').on('submit', function(e) {
+                e.preventDefault();
+
+                var date = new Date($('input[name="Date"]', this).val());
+                var startTime = $('input[name="StartTime"]', this).val();
+                var endTime = $('input[name="EndTime"]', this).val();
+                var price = parseFloat($('input[name="Price"]', this).val());
+
+                var startDateTime = new Date(`2000-01-01T${startTime}`);
+                var endDateTime = new Date(`2000-01-01T${endTime}`);
+                var minStartTime = new Date(`2000-01-01T07:00`);
+                var maxEndTime = new Date(`2000-01-01T20:00`);
+
+                var errors = [];
+
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+                if (date < today) {
+                    errors.push("Date must be today or in the future.");
+                }
+
+                if (startDateTime < minStartTime || endDateTime > maxEndTime) {
+                    errors.push("Time must be between 07:00 and 20:00.");
+                }
+
+                if (endDateTime <= startDateTime) {
+                    errors.push("End time must be greater than start time.");
+                }
+
+                var duration = (endDateTime - startDateTime) / (1000 * 60);
+                if (duration < 90) {
+                    errors.push("Duration must be at least 1 hour 30 minutes.");
+                }
+
+                if (isNaN(price) || price <= 0) {
+                    errors.push("Price must be a positive number.");
+                }
+
+                var inputDateStr = date.toISOString().split('T')[0];
+                for (var i = 0; i < existingSlots.length; i++) {
+                    var slot = existingSlots[i];
+                    if (slot.date === inputDateStr) {
+                        var existingStart = new Date(`2000-01-01T${slot.startTime}`);
+                        var existingEnd = new Date(`2000-01-01T${slot.endTime}`);
+                        if (
+                            (startDateTime >= existingStart && startDateTime < existingEnd) ||
+                            (endDateTime > existingStart && endDateTime <= existingEnd) ||
+                            (startDateTime <= existingStart && endDateTime >= existingEnd)
+                        ) {
+                            errors.push("This slot overlaps with an existing slot on the same day.");
+                            break;
+                        }
+                    }
+                }
+
+                if (errors.length > 0) {
+                    $('.modal-body', this).find('.alert-danger').remove();
+                    var errorHtml = '<div class="alert alert-danger">' + errors.join('<br>') + '</div>';
+                    $('.modal-body', this).prepend(errorHtml);
+                    return;
+                }
+
+                this.submit();
+            });
+
+            // Handle edit form submission
+            $('#editModal form').on('submit', function(e) {
+                e.preventDefault();
+
+                var slotId = $('#editSlotId').val();
+                var date = new Date($('#editDate').val());
+                var startTime = $('#editStartTime').val();
+                var endTime = $('#editEndTime').val();
+                var price = parseFloat($('#editPrice').val());
+
+                var startDateTime = new Date(`2000-01-01T${startTime}`);
+                var endDateTime = new Date(`2000-01-01T${endTime}`);
+                var minStartTime = new Date(`2000-01-01T07:00`);
+                var maxEndTime = new Date(`2000-01-01T20:00`);
+
+                var errors = [];
+
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+                if (date < today) {
+                    errors.push("Date must be today or in the future.");
+                }
+
+                if (startDateTime < minStartTime || endDateTime > maxEndTime) {
+                    errors.push("Time must be between 07:00 and 20:00.");
+                }
+
+                if (endDateTime <= startDateTime) {
+                    errors.push("End time must be greater than start time.");
+                }
+
+                var duration = (endDateTime - startDateTime) / (1000 * 60);
+                if (duration < 90) {
+                    errors.push("Duration must be at least 1 hour 30 minutes.");
+                }
+
+                if (isNaN(price) || price <= 0) {
+                    errors.push("Price must be a positive number.");
+                }
+
+                var inputDateStr = date.toISOString().split('T')[0];
+                for (var i = 0; i < existingSlots.length; i++) {
+                    var slot = existingSlots[i];
+                    if (slot.date === inputDateStr && slot.id !== slotId) {
+                        var existingStart = new Date(`2000-01-01T${slot.startTime}`);
+                        var existingEnd = new Date(`2000-01-01T${slot.endTime}`);
+                        if (
+                            (startDateTime >= existingStart && startDateTime < existingEnd) ||
+                            (endDateTime > existingStart && endDateTime <= existingEnd) ||
+                            (startDateTime <= existingStart && endDateTime >= existingEnd)
+                        ) {
+                            errors.push("This slot overlaps with an existing slot on the same day.");
+                            break;
+                        }
+                    }
+                }
+
+                if (errors.length > 0) {
+                    $('.modal-body', this).find('.alert-danger').remove();
+                    var errorHtml = '<div class="alert alert-danger">' + errors.join('<br>') + '</div>';
+                    $('.modal-body', this).prepend(errorHtml);
+                    return;
+                }
+
+                this.submit();
+            });
+
+            // Clear error messages when modals are opened
+            $('#createModal, #editModal, #bookingDetailsModal').on('show.bs.modal', function() {
+                $('.alert-danger', this).remove();
+                $('#booking-error').addClass('d-none').text('');
+            });
+
+            // Handle edit button click
+            $(document).on("click", ".edit-slot", function () {
+                const slot = $(this).closest(".slot-actions").data();
+                $("#editSlotId").val(slot.id);
+                $("#editTrainerId").val(slot.trainer);
+                $("#editDate").val(slot.date);
+                $("#editStartTime").val(slot.start);
+                $("#editEndTime").val(slot.end);
+                $("#editPrice").val(slot.price);
+                $("#editModal").modal("show");
+            });
+
+            // Handle delete button click
+                    let selectedSlot = null;
+
+        $(document).on("click", ".delete-slot", function () {
+            selectedSlot = $(this).closest(".slot-actions").data(); // lưu lại data-id và trainerId
+            const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+            modal.show();
+        });
+
+        // Khi người dùng nhấn nút "Delete" trong modal
+        $("#confirmDeleteBtn").on("click", function () {
+            if (!selectedSlot) return;
+
+            $.ajax({
+                url: `/TrainerTimeSlot/Delete?id=${selectedSlot.id}&trainerId=${selectedSlot.trainer}`,
+                type: "POST",
+                success: function (response) {
+                    location.reload(); // hoặc xoá trực tiếp DOM nếu muốn
+                },
+                error: function (xhr) {
+                    let errorMsg = "Failed to delete slot.";
+                    try {
+                        const errorData = JSON.parse(xhr.responseText);
+                        if (errorData.error) {
+                            errorMsg = errorData.error;
+                        }
+                    } catch (e) {
+                        errorMsg = xhr.responseText || "Failed to delete slot.";
+                    }
+                    $('.table-container').prepend(
+                        `<div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            ${errorMsg}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>`
+                    );
+                }
+            });
+
+            // Ẩn modal sau khi gửi request
+            const modalInstance = bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal'));
+            modalInstance.hide();
+        });
+
+
+            
+        
+
+        window.showBookingDetailsModal = function(slotId) {
+            $.get(`/TrainerTimeSlot/GetBookingDetails?id=${slotId}`, function(data) {
+                $("#bookingDetailsModal").replaceWith(data); // Thay thế modal bằng partial view
+                $("#bookingDetailsModal").modal("show"); // Hiển thị modal
+            });
+        };
+        });
+         
+
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+<!-- Delete Confirmation Modal -->
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="deleteSlotLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="color:#333">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete this slot?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+

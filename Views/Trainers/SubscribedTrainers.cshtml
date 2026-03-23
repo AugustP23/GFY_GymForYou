@@ -1,0 +1,373 @@
+﻿@model List<GFY_GymForYou.Models.DTOs.TrainerDTO>
+@{
+    ViewData["Title"] = "Subscribed Trainers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int pageSize = ViewBag.PageSize ?? 8;
+    int totalItems = ViewBag.TotalItems ?? 0;
+    string accountId = ViewBag.AccountId ?? "0";
+    int cartCount = ViewBag.CartCount ?? 0;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="List of subscribed trainers at Gym For You">
+    <meta name="keywords" content="trainers, gym, fitness, Gym For You">
+    <meta name="author" content="Gym For You">
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background-color: #f34e3a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+            .header h1 {
+                margin: 0;
+                font-size: 2.5rem;
+            }
+
+        .qodef-tl-inner {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .qodef-team {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .qodef-team:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            }
+
+        .qodef-team-inner {
+            padding: 20px;
+        }
+
+        .qodef-team-image img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .qodef-team-info {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .qodef-team-name {
+            margin: 15px 0 10px;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .qodef-team-position {
+            color: #6c757d;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .alert-error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .timetable_clearfix {
+            list-style: none;
+            margin: 10px 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+            .timetable_clearfix strong {
+                font-weight: 600;
+            }
+
+        .text-info {
+            color: #17a2b8;
+        }
+
+        .text-danger {
+            color: #dc3545;
+        }
+
+        .text-secondary {
+            color: #6c757d;
+        }
+
+        .pagination .page-link {
+            border-radius: 5px;
+            margin: 0 5px;
+            color: #343a40;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #343a40;
+            border-color: #343a40;
+            color: white;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #6c757d;
+        }
+
+        .footer {
+            background-color: #343a40;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+            .footer a {
+                color: #17a2b8;
+                text-decoration: none;
+            }
+
+                .footer a:hover {
+                    text-decoration: underline;
+                }
+
+        @@media (max-width: 768px) {
+            .qodef-tl-inner
+
+        {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .qodef-team-image img {
+            height: 180px;
+        }
+
+        .qodef-team-name {
+            font-size: 1.2rem;
+        }
+
+        .qodef-team-position {
+            font-size: 1rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+        }
+
+        }
+
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Liked Trainer</h1>
+    </header>
+
+    <div class="container">
+        @if (!string.IsNullOrEmpty(TempData["Message"]?.ToString()))
+        {
+            <div class="alert alert-@TempData["MessageType"]">
+                @TempData["Message"]
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(ViewBag.Message))
+        {
+            <div class="alert alert-@ViewBag.MessageType">
+                @ViewBag.Message
+            </div>
+        }
+
+        @if (Model.Any(t => t.Status == "Active"))
+        {
+            <div class="qodef-tl-inner qodef-outer-space" data-number-of-items="4" data-enable-navigation="no" data-enable-pagination="no">
+                @foreach (var trainer in Model.Where(t => t.Status == "Active"))
+                {
+                    <div class="qodef-team qodef-item-space info-bellow">
+                        <div class="qodef-team-inner">
+                            <div class="qodef-team-image">
+                                <a href="@Url.Action("IntroduceTrainer", "Trainers", new { id = trainer.ID })">
+                                    <img src="@(string.IsNullOrEmpty(trainer.AvatarUrl) ? Url.Content("~/images/default-trainer.jpg") : trainer.AvatarUrl)"
+                                         onerror="this.onerror=null; this.src='@Url.Content("~/images/default-trainer.jpg")';"
+                                         class="attachment-full size-full wp-post-image img-fluid"
+                                         alt="@(trainer.AccountFullname ?? "Trainer Image")" />
+                                </a>
+                            </div>
+                            <div class="qodef-team-info">
+                                <div class="qodef-team-title-holder">
+                                    <h5 itemprop="name" class="qodef-team-name entry-title">
+                                        <a href="@Url.Action("IntroduceTrainer", "Trainers", new { id = trainer.ID })" style="text-decoration: none; color: inherit;">
+                                            @(trainer.Name ?? "Unknown Trainer")
+                                        </a>
+                                    </h5>
+                                </div>
+                                <h6 class="qodef-team-position">@(trainer.CategoryPT ?? "N/A")</h6>
+                                <div class="qodef-team-social-holder-between">
+                                    <div class="qodef-team-social">
+                                        <div class="qodef-team-social-inner">
+                                            <li class="timetable_clearfix type_info">
+                                                
+                                                @if (trainer.SurpriseStatus == "Pending")
+                                                {
+                                                    <span class="text-info">Pending...</span>
+                                                }
+                                                else if (trainer.SurpriseStatus == "Liked")
+                                                {
+                                                    <form asp-action="Unsurprise" asp-controller="Trainers" method="post" style="display:inline;" class="surprise-form">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="trainerPTID" value="@trainer.ID" />
+                                                        <button type="submit" class="btn btn-link p-0" title="Unlike">
+                                                            <i class="fas fa-heart text-danger fa-lg"></i>
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <form asp-action="CreatePendingSurprise" asp-controller="Trainers" method="post" style="display:inline;" class="surprise-form">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="trainerPTID" value="@trainer.ID" />
+                                                        <button type="submit" class="btn btn-link p-0" title="Like">
+                                                            <i class="far fa-heart text-secondary fa-lg"></i>
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </li>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pagination -->
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("SubscribedTrainers", "Trainers", new { page = currentPage - 1 })" aria-label="Previous">
+                            <span aria-hidden="true">«</span>
+                        </a>
+                    </li>
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("SubscribedTrainers", "Trainers", new { page = i })">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("SubscribedTrainers", "Trainers", new { page = currentPage + 1 })" aria-label="Next">
+                            <span aria-hidden="true">»</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+        else
+        {
+            <p class="text-center text-muted">No active subscribed trainers found.</p>
+        }
+
+        
+    </div>
+
+  
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script>
+        $(document).ready(function () {
+            $('.surprise-form').on('submit', function (e) {
+                e.preventDefault();
+                var form = $(this);
+                var isUnsurprise = form.attr('action').includes('Unsurprise');
+                if (isUnsurprise) {
+                    var confirmUnlike = confirm("Are you sure you want to unlike this trainer?");
+                    if (!confirmUnlike) {
+                        return;
+                    }
+                }
+
+                $.ajax({
+                    url: form.attr('action'),
+                    type: form.attr('method'),
+                    data: form.serialize(),
+                    dataType: 'json',
+                    success: function (response) {
+                        console.log('AJAX Success Response:', response);
+                        if (response && response.success) {
+                            var button = form.find('button');
+                            var li = form.closest('.timetable_clearfix');
+                            if (isUnsurprise) {
+                                button.html('<i class="far fa-heart text-secondary fa-lg"></i>').attr('title', 'Like');
+                                form.attr('action', '@Url.Action("CreatePendingSurprise", "Trainers")');
+                                li.closest('.qodef-team').fadeOut(400, function () {
+                                    $(this).remove();
+                                    if ($('.qodef-team').length === 0) {
+                                        $('.qodef-tl-inner').after('<p class="text-center text-muted">No active subscribed trainers found.</p>');
+                                    }
+                                });
+                            } else {
+                                button.html('<i class="fas fa-heart text-danger fa-lg"></i>').attr('title', 'Unlike');
+                                form.attr('action', '@Url.Action("Unsurprise", "Trainers")');
+                            }
+                           
+                        } else {
+                            alert(response.message || 'Error: Invalid response from server.');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('AJAX Error:', { xhr: xhr, status: status, error: error });
+                        console.log('Response Text:', xhr.responseText);
+                        var errorMessage = xhr.responseJSON?.message || xhr.responseJSON?.result || xhr.statusText || 'An error occurred. Please try again.';
+                        alert('Error: ' + errorMessage);
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

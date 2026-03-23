@@ -1,0 +1,96 @@
+﻿@{
+    ViewData["Title"] = "Create Customer";
+    Layout = "~/Views/Shared/_ViewAdmin.cshtml";
+}
+
+@model GFY_GymForYou.Models.DTOs.AccountCUDTO
+
+<div class="container-fluid pt-4 px-4">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="bg-secondary rounded h-100 p-4">
+                <h4 class="text-white mb-4">Create Account</h4>
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Full Name</label>
+                            <input asp-for="Fullname" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Email</label>
+                            <input asp-for="Mail" class="form-control" type="email" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Phone</label>
+                            <input asp-for="Phone" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Password</label>
+                            <input asp-for="Password" class="form-control" type="password" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Birthday</label>
+                            <input asp-for="Birthday" class="form-control" type="date" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Gender</label>
+                            <select asp-for="Gender" class="form-control">
+                                <option value="">-- Select Gender --</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">CCCD</label>
+                            <input asp-for="Cccd" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Address</label>
+                            <input asp-for="Address" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Role</label>
+                            <select asp-for="RoleId" class="form-control">
+                                <option value="1">Admin</option>
+                                <option value="2">Customer</option>
+                                <option value="3">Staff</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-white">Status</label>
+                            <select asp-for="Status" class="form-control">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label text-white">Upload Image</label>
+                            <input asp-for="ImgFile" type="file" class="form-control" onchange="previewImage(this)" />
+                            <div class="mt-2">
+                                <img id="previewImg" src="#" alt="Preview Image" style="display:none; max-height: 120px;" class="img-thumbnail" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-end">
+                        <button type="submit" class="btn btn-primary">Create</button>
+                        <a asp-action="Index" class="btn btn-light ms-2">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewImage(input) {
+        const preview = document.getElementById('previewImg');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

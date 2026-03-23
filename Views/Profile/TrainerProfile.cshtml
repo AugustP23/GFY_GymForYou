@@ -1,0 +1,527 @@
+﻿@model GFY_GymForYou.Models.DTOs.TrainerDTO
+@{
+    ViewData["Title"] = "Trainer Details";
+    var userJson = Context.Session.GetString("UserInfo");
+    var user = string.IsNullOrEmpty(userJson)
+        ? null
+        : System.Text.Json.JsonSerializer.Deserialize<GFY_GymForYou.Models.DTOs.AccountDTO>(userJson);
+    var avatar = user?.Img ?? "Main_Avatar.jpg";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        .object-fit-cover {
+            object-fit: cover;
+        }
+    </style>
+    <meta charset="UTF-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Dashboard Customer">
+
+    <!--=========================*
+              Page Title
+    *===========================-->
+    <title>GFY - Profile</title>
+
+    <!--=========================*
+                Favicon
+    *===========================-->
+    <link rel="shortcut icon" type="image/x-icon" href="~/img/logo/favicon_1.png">
+
+
+    <!--=========================*
+            Bootstrap Css
+    *===========================-->
+    <link rel="stylesheet" href="~/assets/css/bootstrap.min.css">
+
+    <!--=========================*
+              Custom CSS
+    *===========================-->
+    <link rel="stylesheet" href="~/assets/css/style.css">
+
+    <!--=========================*
+               Owl CSS
+    *===========================-->
+    <link href="~/assets/css/owl.carousel.min.css" rel="stylesheet" type="text/css">
+    <link href="~/assets/css/owl.theme.default.min.css" rel="stylesheet" type="text/css">
+
+    <!--=========================*
+            Font Awesome
+    *===========================-->
+    <link rel="stylesheet" href="~/assets/css/font-awesome.min.css">
+
+    <!--=========================*
+             Themify Icons
+    *===========================-->
+    <link rel="stylesheet" href="~/assets/css/themify-icons.css">
+
+    <!--=========================*
+               Ionicons
+    *===========================-->
+    <link href="~/assets/css/ionicons.min.css" rel="stylesheet" />
+
+    <!--=========================*
+              EtLine Icons
+    *===========================-->
+    <link href="~/assets/css/et-line.css" rel="stylesheet" />
+
+    <!--=========================*
+              Feather Icons
+    *===========================-->
+    <link href="~/assets/css/feather.css" rel="stylesheet" />
+
+    <!--=========================*
+              Flag Icons
+    *===========================-->
+    <link href="~/assets/css/flag-icon.min.css" rel="stylesheet" />
+
+    <!--=========================*
+              Material Icons
+    *===========================-->
+    <link href="~/assets/css/materialdesignicons.min.css" rel="stylesheet" />
+
+    <!--=========================*
+              Modernizer
+    *===========================-->
+    <script src="~/assets/js/modernizr-2.8.3.min.js"></script>
+
+    <!--=========================*
+               Metis Menu
+    *===========================-->
+    <link rel="stylesheet" href="~/assets/css/metisMenu.css">
+
+    <!--=========================*
+               Slick Menu
+    *===========================-->
+    <link rel="stylesheet" href="~/assets/css/slicknav.min.css">
+
+    <!--=========================*
+              Flag Icons
+    *===========================-->
+    <link href="~/assets/css/flag-icon.min.css" rel="stylesheet" />
+
+    <!--=========================*
+              Material Icons
+    *===========================-->
+    <link href="~/assets/css/materialdesignicons.min.css" rel="stylesheet" />
+
+    <!--=========================*
+               AM Chart
+    *===========================-->
+    <link rel="stylesheet" href="~/assets/vendors/am-charts/css/am-charts.css" type="text/css" media="all" />
+
+    <!--=========================*
+               Morris Css
+    *===========================-->
+    <link rel="stylesheet" href="~/assets/vendors/charts/morris-bundle/morris.css">
+
+    <!--=========================*
+           J Vector Map Css
+    *===========================-->
+    <link href="~/assets/vendors/j-vectormap/jquery-jvectormap-1.2.2.css" rel="stylesheet" type="text/css" />
+
+    <!--=========================*
+            Google Fonts
+    *===========================-->
+    <!-- Font USE: 'Roboto', sans-serif;-->
+    <link rel="preconnect" href="https://fonts.gstatic.com/">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&amp;display=swap" rel="stylesheet">
+
+    <!-- HTML5 shiv and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
+    <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+
+</head>
+<body>
+    <div id="page-container">
+
+
+
+        <div class="header-area">
+
+            <!--======================*
+                       Logo
+            *=========================-->
+            <div class="header-area-left" style="background-color: black">
+                <a href="@Url.Action("Index", "Home")" class="logo">
+                    <span>
+                        <img src="~/img/logo/logo_no_background.png" alt="" height="18">
+                    </span>
+                    <i>
+                        <img src="~/img//logo_no_background.png" alt="" height="22">
+                    </i>
+                </a>
+            </div>
+            <!--======================*
+                      End Logo
+            *=========================-->
+
+            <div class="row align-items-center header_right">
+                <!--==================================*
+                         Navigation and Search
+                *====================================-->
+                <div class="col-md-6 d_none_sm d-flex align-items-center">
+                    <div class="nav-btn button-menu-mobile pull-left">
+                        <button class="open-left waves-effect">
+                            <i class="ion-android-menu"></i>
+                        </button>
+                    </div>
+                </div>
+                <!--==================================*
+                         End Navigation and Search
+                *====================================-->
+                <!--==================================*
+                         Notification Section
+                *====================================-->
+                <div class="col-md-6 col-sm-12">
+                    <ul class="notification-area pull-right">
+                        <li class="mobile_menu_btn">
+                            <span class="nav-btn pull-left d_none_lg">
+                                <button class="open-left waves-effect">
+                                    <i class="ion-android-menu"></i>
+                                </button>
+                            </span>
+                        </li>
+                        <li id="full-view" class="d_none_sm"><i class="feather ft-maximize"></i></li>
+                        <li id="full-view-exit" class="d_none_sm"><i class="feather ft-minimize"></i></li>
+                        @* <li class="dropdown"> *@
+                        @* 	<i class="feather ft-bell dropdown-toggle" data-toggle="dropdown"><span class="badge bg-danger rounded-pill">7</span></i> *@
+                        @* 	<div class="dropdown-menu bell-notify-box notify-box"> *@
+                        @* 		<span class="notify-title">You have 3 new notifications </span> *@
+                        @* 		<div class="nofity-list"> *@
+                        @* 			<a href="#" class="notify-item"> *@
+                        @* 				<div class="notify-thumb"><i class="ti-map-alt bg_blue"></i></div> *@
+                        @* 				<div class="notify-text"> *@
+                        @* 					<h3>You added your Location</h3> *@
+                        @* 					<span>Just Now</span> *@
+                        @* 				</div> *@
+                        @* 			</a> *@
+                        @* 			<a href="#" class="notify-item"> *@
+                        @* 				<div class="notify-thumb"><i class="ti-bolt-alt bg_warning"></i></div> *@
+                        @* 				<div class="notify-text"> *@
+                        @* 					<h3>Your Subscription Expired</h3> *@
+                        @* 					<span>30 Seconds ago</span> *@
+                        @* 				</div> *@
+                        @* 			</a> *@
+                        @* 			<a href="#" class="notify-item"> *@
+                        @* 				<div class="notify-thumb"><i class="ti-heart bg_danger"></i></div> *@
+                        @* 				<div class="notify-text"> *@
+                        @* 					<h3>Some special like you</h3> *@
+                        @* 					<span>Just Now</span> *@
+                        @* 				</div> *@
+                        @* 			</a> *@
+                        @* 		</div> *@
+                        @* 	</div> *@
+                        @* </li> *@
+                        @* <li class="dropdown"> *@
+                        @* 	<i class="feather ft-mail dropdown-toggle" data-toggle="dropdown"><span class="notification_dot"></span></i> *@
+                        @* 	<div class="dropdown-menu notify-box nt-enveloper-box"> *@
+                        @* 		<span class="notify-title">You have 3 new Messages</span> *@
+                        @* 		<div class="nofity-list"> *@
+                        @* 			<a href="#" class="notify-item"> *@
+                        @* 				<div class="notify-thumb"> *@
+                        @* 					<img src="~/assets/images/author/author-img1.jpg" alt="image"> *@
+                        @* 				</div> *@
+                        @* 				<div class="notify-text"> *@
+                        @* 					<h3>Jhon Doe</h3> *@
+                        @* 					<span class="msg">Hello are you there?</span> *@
+                        @* 					<span>3:15 PM</span> *@
+                        @* 				</div> *@
+                        @* 			</a> *@
+                        @* 			<a href="#" class="notify-item"> *@
+                        @* 				<div class="notify-thumb"> *@
+                        @* 					<img src="~/assets/images/author/author-img2.jpg" alt="image"> *@
+                        @* 				</div> *@
+                        @* 				<div class="notify-text"> *@
+                        @* 					<h3>David Boos</h3> *@
+                        @* 					<span class="msg">Waiting for your Response...</span> *@
+                        @* 					<span>3:15 PM</span> *@
+                        @* 				</div> *@
+                        @* 			</a> *@
+                        @* 			<a href="#" class="notify-item"> *@
+                        @* 				<div class="notify-thumb"> *@
+                        @* 					<img src="~/assets/images/user.jpg" alt="image"> *@
+                        @* 				</div> *@
+                        @* 				<div class="notify-text"> *@
+                        @* 					<h3>Jason Roy</h3> *@
+                        @* 					<span class="msg">Hi there, Hope you are well</span> *@
+                        @* 					<span>3:15 PM</span> *@
+                        @* 				</div> *@
+                        @* 			</a> *@
+                        @* 			<a href="#" class="notify-item"> *@
+                        @* 				<div class="notify-thumb"> *@
+                        @* 					<img src="~/assets/images/author/author-img4.jpg" alt="image"> *@
+                        @* 				</div> *@
+                        @* 				<div class="notify-text"> *@
+                        @* 					<h3>Malika Roy</h3> *@
+                        @* 					<span class="msg">Your Product Dispatched form Warehouse...</span> *@
+                        @* 					<span>3:15 PM</span> *@
+                        @* 				</div> *@
+                        @* 			</a> *@
+                        @* 		</div> *@
+                        @* 	</div> *@
+                        @* </li> *@
+
+                      	<li class="user-dropdown">
+							<div class="dropdown">
+								<button class="btn dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+									<img src="~/uploads/@avatar" alt="" class="img-fluid" style="width: 45px; height: 45px; object-fit: cover;">
+								</button>
+								<div class="dropdown-menu dropdown_user" aria-labelledby="dropdownMenuButton">
+									<div class="dropdown-header d-flex flex-column align-items-center">
+										<div class="user_img mb-3">
+											<img src="~/uploads/@avatar" alt="User Image" style="object-fit:cover">
+										</div>
+										<div class="user_bio text-center">
+											<p class="name font-weight-bold mb-0">@user?.Fullname</p>
+											<p class="email text-muted mb-3"><a class="pl-3 pr-3" href="monica%40jhon.co.html">@user?.Mail</a></p>
+										</div>
+									</div>
+									<span role="separator" class="divider"></span>
+									<form action="/Authentication/Logout" method="get" style="margin: 0; padding: 0;">
+										<button type="submit" class="dropdown-item" style="border: none; background: none; width: 100%; text-align: left;">
+											<i class="ti-power-off"></i> Logout
+										</button>
+									</form>
+								</div>
+							</div>
+						</li>
+
+
+
+                    </ul>
+                </div>
+                <!--==================================*
+                         End Notification Section
+                *====================================-->
+            </div>
+
+        </div>
+        <div class="sidebar_menu" style="background-color: black">
+            <div class="menu-inner">
+                <div id="sidebar-menu">
+                    <!--=========================*
+                               Profile
+                    *===========================-->
+                    <ul class="metismenu" id="sidebar_menu">
+                        <li class="menu-title">Privacy</li>
+                        <li>
+                            <a href="javascript:void(0)" aria-expanded="true" style="background-color: #F34E3A">
+                                <i class="feather ft-gitlab"></i>
+                                <span>Profile</span>
+                                <span class="float-right arrow"><i class="ion ion-chevron-down"></i></span>
+                            </a>
+                            <ul class="submenu">
+                                <li><a href="@Url.Action("Details", "Profile")" ><i class="ti-alert"></i><span>Personal Information</span></a></li>
+                                @if (!string.IsNullOrEmpty(ViewBag.RoleID) && ViewBag.RoleID == "3")
+                                {
+                                    <li><a asp-controller="Profile" asp-action="TrainerProfile" asp-route-id="@ViewBag.TrainerId" style="background-color: #F34E3A" style="background-color: black"><i class="ti-layout-accordion-separated"></i><span>Personal Information Trainer</span></a></li>
+                                }
+                                <li><a href="@Url.Action("ChangePassword", "Profile")"  style="background-color: black"><i class="ti-layout-accordion-separated"></i><span>Change Password</span></a></li>
+
+                                @if (!string.IsNullOrEmpty(ViewBag.RoleID) && ViewBag.RoleID == "2")
+                                {
+                                    <li><a asp-controller="Trainers" asp-action="Create" style="background-color: black"><i class="ti-layout-accordion-separated"></i><span>Become a Trainer</span></a></li>
+                                }
+
+                            </ul>
+                        </li>
+                        <li class="menu-title">Messages</li>
+                        <!--=========================*
+                                  Message
+                        *===========================-->
+                        <li>
+                            <a href="@Url.Action("Messenger", "Chat")" style="background-color: black">
+                                <i class="feather ft-message-circle"></i>
+                                <span>Messages</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-title">Payments</li>
+                        <!--=========================*
+                                  Payment
+                        *===========================-->
+                        <li>
+                            <a href="javascript:void(0)" aria-expanded="true">
+                                <i class="feather ft-dollar-sign"></i>
+                                <span>History Payments</span>
+                                <span class="float-right arrow"><i class="ion ion-chevron-down"></i></span>
+                            </a>
+                            <ul class="submenu">
+                                <li><a href="@Url.Action("HistoryPayment", "Payment")" style="background-color: black"><i class="ti-alert"></i><span>Vip Package Payment</span></a></li>
+                                <li><a href="@Url.Action("HistoryPayment", "ShopPayment")" style="background-color: black"><i class="ti-layout-accordion-separated"></i><span>Shop Payment</span></a></li>
+                                <li><a href="@Url.Action("HistoryPayment", "BookingPayment")" style="background-color: black"><i class="ti-layout-accordion-separated"></i><span>Booking Payment</span></a></li>
+                            </ul>
+                        </li>
+
+                    </ul>
+                    <!--=========================*
+                              End Main Menu
+                    *===========================-->
+                </div>
+                <style>
+                    #sidebar_menu,
+                    #sidebar_menu li,
+                    #sidebar_menu a,
+                    #sidebar_menu span,
+                    #sidebar_menu i {
+                        color: white !important;
+                    }
+                </style>
+                <div class="clearfix"></div>
+            </div>
+        </div>
+
+        <div class="main-content page-content">
+            <div class="container" style="padding-bottom: 40px; padding-top: 40px">
+                <main class="bg-light rounded-bottom rounded-top p-5 mt-2 shadow-sm mx-auto" style="max-width: 960px;">
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-md-between mb-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <img alt="Trainer avatar"
+                                 class="rounded-circle object-fit-cover"
+                                 src="@Model.AvatarUrl"
+                                 width="80" height="80" style="object-fit: cover;" />
+                            <div>
+                                <h2 class="fw-semibold text-dark h5 mb-1">@Model.AccountFullname</h2>
+                                <p class="text-muted mb-0">@Model.Mail</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mx-auto" style="max-width: 800px;">
+                        <form class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label text-dark">Nick Name</label>
+                                <input class="form-control" value="@Model.Name" readonly />
+                            </div>
+                            <div style="display:none" class="col-md-6">
+                                <label class="form-label text-dark">Phone Number</label>
+                                <input class="form-control" value="@Model.Phone" readonly />
+                            </div>
+                            <div style="display:none" class="col-md-6">
+                                <label class="form-label text-dark">Email</label>
+                                <input class="form-control" value="@Model.Mail" readonly />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-dark">Expertise</label>
+                                <input class="form-control" value="@Model.CategoryPT" readonly />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-dark">Experience</label>
+                                <input class="form-control" value="@Model.Experience" readonly />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-dark">Birthday</label>
+                                <input class="form-control" value="@Model.Birthday?.ToString("yyyy-MM-dd")" readonly />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-dark">Height (cm)</label>
+                                <input class="form-control" value="@Model.Height.ToString("0")" readonly />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-dark">Weight (kg)</label>
+                                <input class="form-control" value="@Model.Weight.ToString("0")" readonly  />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label text-dark">Bio</label>
+                                <textarea class="form-control" rows="3" readonly>@Model.Bio</textarea>
+                            </div>
+
+                            @if (Model.Achievements?.Any() == true)
+                            {
+                                <div class="col-12">
+                                    <label class="form-label text-dark">Achievements</label>
+                                    <ul class="list-group">
+                                        @foreach (var achievement in Model.Achievements)
+                                        {
+                                            <li class="list-group-item">@achievement</li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        </form>
+                        @if (!string.IsNullOrEmpty(ViewBag.RoleID) && ViewBag.RoleID == "3" && !ViewBag.HasTrainerHistory == true)
+                        {
+                            <div class="text-end mt-3">
+                                <a asp-controller="Trainers" asp-action="Edit" asp-route-id="@ViewBag.TrainerId" class="btn btn-success">
+                                    Edit Trainer
+                                </a>
+                            </div>
+                        }
+                    </div>
+
+
+                </main>
+            </div>
+            </div>
+        </div>
+
+
+    
+
+    @{
+        var toastType = (TempData["ToastType"]?.ToString() ?? "success").ToLower();
+        var toastMessage = TempData["ToastMessage"]?.ToString() ?? "";
+    }
+    <script src="~/assets/js/jquery.min.js"></script>
+    <!-- bootstrap 4 js -->
+    <script src="~/assets/js/popper.min.js"></script>
+    <script src="~/assets/js/bootstrap.min.js"></script>
+    <!-- Owl Carousel Js -->
+    <script src="~/assets/js/owl.carousel.min.js"></script>
+    <!-- Metis Menu Js -->
+    <script src="~/assets/js/metisMenu.min.js"></script>
+    <!-- SlimScroll Js -->
+    <script src="~/assets/js/jquery.slimscroll.min.js"></script>
+    <!-- Slick Nav -->
+    <script src="~/assets/js/jquery.slicknav.min.js"></script>
+    <!-- ========== This Page js ========== -->
+    <!--Chart Js-->
+    <script src="~/assets/vendors/charts/charts-bundle/Chart.bundle.js"></script>
+
+    <!-- Flot Chart -->
+    <script src="~/assets/vendors/charts/flot/jquery.flot.js"></script>
+    <script src="~/assets/vendors/charts/flot/jquery.flot.resize.js"></script>
+    <script src="~/assets/vendors/charts/flot/jquery.flot.categories.js"></script>
+    <script src="~/assets/vendors/charts/flot/jquery.flot.fillbetween.js"></script>
+    <script src="~/assets/vendors/charts/flot/jquery.flot.stack.js"></script>
+    <script src="~/assets/vendors/charts/float-bundle/jquery.flot.pie.js"></script>
+
+    <!--Home Script-->
+    <script src="~/assets/js/home.js"></script>
+
+    <!-- ========== This Page js ========== -->
+    <!-- Main Js -->
+    <script src="~/assets/js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    @* <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script> *@
+    @* <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script> *@
+    @* <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" /> *@
+    @if (!string.IsNullOrEmpty(toastMessage))
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                toastr.options = {
+                    closeButton: true,
+                    progressBar: true,
+                    timeOut: "3000"
+                };
+                toastr["@toastType"]("@toastMessage");
+            });
+        </script>
+    }
+
+</body>
+</html>

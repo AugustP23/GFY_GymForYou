@@ -1,0 +1,762 @@
+﻿@using GFY_GymForYou.Models.DTOs
+@model List<GFY_GymForYou.Models.DTOs.TrainerDTO>
+
+@{
+    ViewData["Title"] = "Manage Trainers";
+    Layout = "~/Views/Shared/_ViewAdmin.cshtml";
+
+
+    var userJson = Context.Session.GetString("UserInfo");
+    var user = string.IsNullOrEmpty(userJson)
+        ? null
+        : System.Text.Json.JsonSerializer.Deserialize<GFY_GymForYou.Models.DTOs.AccountDTO>(userJson);
+    var avatar = user?.Img ?? "Main_Avatar.jpg";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>@ViewData["Title"]</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Favicon -->
+    <link href="~/img/logo/favicon_1.png" rel="icon">
+
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/admin/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+    <link href="~/admin/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" />
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="~/admin/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="~/admin/css/style.css" rel="stylesheet">
+
+    <style>
+        .custom-select option:disabled {
+            color: red !important;
+            background-color: #333333 !important;
+        }
+
+        .custom-select option {
+            color: white !important;
+            background-color: #333333 !important;
+        }
+
+        .filter-btn {
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .filter-btn.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .modal-confirm-delete .modal-content {
+            background-color: #2a2e34;
+            color: #fff;
+        }
+
+        .modal-confirm-delete .modal-header {
+            border-bottom: 1px solid #444;
+        }
+
+        .modal-confirm-delete .modal-footer {
+            border-top: 1px solid #444;
+        }
+
+        /* Tùy chỉnh phân trang */
+        .pagination .page-item .page-link {
+            background-color: #000000; /* Màu nền đen */
+            color: #ffffff; /* Màu chữ trắng */
+            border: none; /* Bỏ viền */
+            border-radius: 50px; /* Nút dạng viên thuốc */
+            padding: 6px 12px; /* Padding cho nút */
+            margin: 0 4px; /* Khoảng cách giữa các nút */
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #007bff; /* Màu xanh primary khi active */
+            color: #ffffff;
+            border: none;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            background-color: #000000; /* Màu nền khi disabled */
+            color: #6c757d; /* Màu chữ mờ */
+            border: none;
+        }
+
+        .pagination .page-item .page-link:hover {
+            background-color: #2a2c39; /* Màu nền khi hover */
+            color: #ffffff;
+        }
+    </style>
+
+    <style>
+        h6 {
+            color: #EB1616 !important;
+        }
+
+        td, th {
+            color: white !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid position-relative d-flex p-0">
+        <!-- Content Start -->
+        <div class="content">
+            <!-- Navbar Start -->
+            <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0">
+                <a href="index.html" class="navbar-brand d-flex d-lg-none me-4">
+                    <h2 class="text-primary mb-0"><i class="fa fa-user-edit"></i></h2>
+                </a>
+                <a href="#" class="sidebar-toggler flex-shrink-0">
+                    <i class="fa fa-bars"></i>
+                </a>
+                <form asp-action="IndexTrainer" method="get" class="d-none d-md-flex ms-4">
+                    <input type="text" name="name" class="form-control bg-dark border-0" placeholder="Tìm kiếm theo tên..." value="@ViewBag.SearchName" />
+                    <input type="hidden" name="page" value="1" /> <!-- Reset về trang 1 khi tìm kiếm -->
+                    <button type="submit" class="btn btn-primary ms-2">Tìm</button>
+                </form>
+                <div class="navbar-nav align-items-center ms-auto">
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-envelope me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Message</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <div class="d-flex align-items-center">
+                                    <img class="rounded-circle" src="img/user.jpg" alt="" style="width: 40px; height: 40px;">
+                                    <div class="ms-2">
+                                        <h6 class="fw-normal mb-0">Jhon send you a message</h6>
+                                        <small>15 minutes ago</small>
+                                    </div>
+                                </div>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all message</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-bell me-lg-2"></i>
+                            <span class="d-none d-lg-inline-flex">Notificatin</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="#" class="dropdown-item">
+                                <h6 class="fw-normal mb-0">Profile updated</h6>
+                                <small>15 minutes ago</small>
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item text-center">See all notifications</a>
+                        </div>
+                    </div>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                            <img class="rounded-circle me-lg-2" src="@Url.Content($"~/uploads/{avatar}")"
+                                 alt="Avatar" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                            <span class="d-none d-lg-inline-flex">@user?.Fullname</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="/Home/Index" class="dropdown-item">Home</a>
+                            <a href="/Profile/Details" class="dropdown-item">My Profile</a>
+                            <a href="#" class="dropdown-item">Settings</a>
+                            <form action="/Authentication/Logout" method="get" style="margin: 0; padding: 0;">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa fa-sign-out-alt"></i>
+                                    <span>Log Out</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- Navbar End -->
+            <!-- Table Start -->
+            <div class="container-fluid pt-4 px-4">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="bg-secondary rounded h-100 p-4">
+                            @if (!string.IsNullOrEmpty(ViewBag.Message))
+                            {
+                                <div class="alert alert-@(ViewBag.MessageType == "error" ? "danger" : "success") alert-dismissible fade show" role="alert">
+                                    @ViewBag.Message
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            }
+
+                            @{
+                                // Use the actual current date (06/23/2025)
+                                DateTime currentDate = new DateTime(2025, 6, 23);
+                                DateTime oneWeekAgo = currentDate.AddDays(-7); // 06/16/2025
+
+                                // Categorize trainers into new and old if not searching
+                                var newTrainers = string.IsNullOrWhiteSpace(ViewBag.SearchName)
+                                ? Model?.Where(t => t.CreateDate >= oneWeekAgo).ToList() ?? new List<TrainerDTO>()
+                                : new List<TrainerDTO>();
+                                var oldTrainers = string.IsNullOrWhiteSpace(ViewBag.SearchName)
+                                ? Model?.Where(t => t.CreateDate < oneWeekAgo).ToList() ?? new List<TrainerDTO>()
+                                : new List<TrainerDTO>();
+
+                                int maxVisiblePages = 5;
+                                int startPage = Math.Max(1, ViewBag.CurrentPage - 2);
+                                int endPage = Math.Min(ViewBag.TotalPages, startPage + maxVisiblePages - 1);
+
+                                if (endPage - startPage < maxVisiblePages - 1)
+                                {
+                                    startPage = Math.Max(1, endPage - maxVisiblePages + 1);
+                                }
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(ViewBag.SearchName))
+                            {
+                                <!-- Display general list when searching -->
+                                <h6 class="mb-2">Search results for "@ViewBag.SearchName"</h6>
+                                <div class="table-responsive">
+                                    <table class="table text-white">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Full Name</th>
+                                                <th>Email</th>
+                                                <th>Phone</th>
+                                                <th>Date of Birth</th>
+                                                <th>Status</th>
+                                                <th style="padding-left:170px">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (!Model.Any())
+                                            {
+                                                <tr>
+                                                    <td colspan="7" class="text-muted">No trainers found.</td>
+                                                </tr>
+                                            }
+                                            else
+                                            {
+                                                @for (int i = 0; i < Model.Count; i++)
+                                                {
+                                                    <tr>
+                                                        <td>@((ViewBag.CurrentPage - 1) * 3 + i + 1)</td>
+                                                        <td>@Model[i].Name</td>
+                                                        <td>@Model[i].Mail</td>
+                                                        <td>@Model[i].Phone</td>
+                                                        <td>@(Model[i].Birthday?.ToString("dd/MM/yyyy") ?? "Not updated")</td>
+                                                        <td>@Model[i].Status</td>
+                                                        <td>
+                                                            <div class="d-flex justify-content-center gap-2">
+                                                                <a asp-action="Details" asp-controller="Dashboard" asp-route-id="@Model[i].ID" class="btn btn-sm btn-outline-info" title="View Details">
+                                                                    <i class="bi bi-eye"></i>
+                                                                </a>
+                                                                <a asp-action="Edit" asp-controller="Trainers" asp-route-id="@Model[i].ID" class="btn btn-sm btn-outline-info" title="Edit">
+                                                                    Edit
+                                                                </a>
+                                                                <form asp-action="ChangeStatus" method="post" class="d-inline mb-0">
+                                                                    @Html.AntiForgeryToken()
+                                                                    <input type="hidden" name="id" value="@Model[i].ID" />
+                                                                    <select style="background-color:aqua" name="status" onchange="if(confirm('Are you sure you want to ' + (this.value == 'InActive' ? 'block' : 'unblock') + ' this trainer?')) this.form.submit();" class="form-select form-select-sm w-auto text-dark custom-select">
+                                                                        <option style="color:white" disabled selected>Change</option>
+                                                                        @if (Model[i].Status == "Active")
+                                                                        {
+                                                                            <option style="color:white" value="InActive">Block</option>
+                                                                        }
+                                                                        else if (Model[i].Status == "InActive")
+                                                                        {
+                                                                            <option style="color:white" value="Active">Unblock</option>
+                                                                        }
+                                                                    </select>
+                                                                </form>
+                                                                <button type="button" class="btn btn-danger btn-sm delete-btn" data-id="@Model[i].ID" data-name="@Model[i].Name" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Pagination for search -->
+                                <nav aria-label="Page navigation" class="mt-4">
+                                    <ul class="pagination justify-content-center">
+                                        <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                                            <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                               href="@Url.Action("IndexTrainer", "Dashboard", new { name = ViewBag.SearchName, page = ViewBag.CurrentPage - 1 })">
+                                                « Prev
+                                            </a>
+                                        </li>
+                                        @if (startPage > 1)
+                                        {
+                                            <li class="page-item">
+                                                <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                                   href="@Url.Action("IndexTrainer", "Dashboard", new { name = ViewBag.SearchName, page = 1 })">1</a>
+                                            </li>
+                                            @if (startPage > 2)
+                                            {
+                                                <li class="page-item disabled">
+                                                    <span class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1">...</span>
+                                                </li>
+                                            }
+                                        }
+                                        @for (int i = startPage; i <= endPage; i++)
+                                        {
+                                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                                <a class="page-link rounded-pill px-3 mx-1 @(i == ViewBag.CurrentPage ? "bg-primary text-white border-0" : "bg-dark text-white border-0")"
+                                                   href="@Url.Action("IndexTrainer", "Dashboard", new { name = ViewBag.SearchName, page = i })">
+                                                    @i
+                                                </a>
+                                            </li>
+                                        }
+                                        @if (endPage < ViewBag.TotalPages)
+                                        {
+                                            @if (endPage < ViewBag.TotalPages - 1)
+                                            {
+                                                <li class="page-item disabled">
+                                                    <span class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1">...</span>
+                                                </li>
+                                            }
+                                            <li class="page-item">
+                                                <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                                   href="@Url.Action("IndexTrainer", "Dashboard", new { name = ViewBag.SearchName, page = ViewBag.TotalPages })">@ViewBag.TotalPages</a>
+                                            </li>
+                                        }
+                                        <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                                            <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                               href="@Url.Action("IndexTrainer", "Dashboard", new { name = ViewBag.SearchName, page = ViewBag.CurrentPage + 1 })">
+                                                Next »
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            }
+                            else
+                            {
+                                <!-- Display categorized list when not searching -->
+                                <!-- New Trainers Table -->
+                                <h6 class="mb-2">List of New Trainers (Within the Last Week)</h6>
+                                <!-- Status filter buttons for New Trainers -->
+                                <div class="mb-3">
+                                    <h6>Filter by Status:</h6>
+                                    <button class="btn btn-outline-primary filter-btn active" data-status="all" data-table="new">All</button>
+                                    <button class="btn btn-outline-primary filter-btn" data-status="Active" data-table="new">Active</button>
+                                    <button class="btn btn-outline-primary filter-btn" data-status="InActive" data-table="new">InActive</button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table text-white">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Full Name</th>
+                                                <th>Email</th>
+                                                <th>Phone</th>
+                                                <th>Date of Birth</th>
+                                                <th>Status</th>
+                                                <th style="padding-left:170px">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="trainer-table" data-table="new">
+                                            @if (!newTrainers.Any())
+                                            {
+                                                <tr class="no-data">
+                                                    <td colspan="7" class="text-muted">No new trainers found.</td>
+                                                </tr>
+                                            }
+                                            else
+                                            {
+                                                @for (int i = 0; i < newTrainers.Count; i++)
+                                                {
+                                                    <tr class="trainer-row" data-status="@newTrainers[i].Status">
+                                                        <td>@((ViewBag.CurrentPage - 1) * 3 + i + 1)</td>
+                                                        <td>@newTrainers[i].Name</td>
+                                                        <td>@newTrainers[i].Mail</td>
+                                                        <td>@newTrainers[i].Phone</td>
+                                                        <td>@(newTrainers[i].Birthday?.ToString("dd/MM/yyyy") ?? "Not updated")</td>
+                                                        <td class="status">@newTrainers[i].Status</td>
+                                                        <td>
+                                                            <div class="d-flex justify-content-center gap-2">
+                                                                <a asp-action="Details" asp-controller="Dashboard" asp-route-id="@newTrainers[i].ID" class="btn btn-sm btn-outline-info" title="View Details">
+                                                                    <i class="bi bi-eye"></i>
+                                                                </a>
+                                                                <a style="display:none" asp-action="Edit" asp-controller="Trainers" asp-route-id="@newTrainers[i].ID" class="btn btn-sm btn-outline-info" title="Edit">
+                                                                    Edit
+                                                                </a>
+                                                                <form asp-action="ChangeStatus" method="post" class="d-inline mb-0">
+                                                                    @Html.AntiForgeryToken()
+                                                                    <input type="hidden" name="id" value="@newTrainers[i].ID" />
+                                                                    <select style="background-color:aqua"
+                                                                            name="status"
+                                                                            onchange="handleStatusChange(this)"
+                                                                            class="form-select form-select-sm w-auto text-dark custom-select"
+                                                                            data-prev-value="">
+                                                                        <option style="color:white" disabled selected value="">Change</option>
+                                                                        @if (newTrainers[i].Status == "Active")
+                                                                        {
+                                                                            <option style="color:white" value="InActive">Block</option>
+                                                                        }
+                                                                        else if (newTrainers[i].Status == "InActive")
+                                                                        {
+                                                                            <option style="color:white" value="Active">Active</option>
+                                                                        }
+                                                                    </select>
+
+
+                                                                </form>
+                                                                <script>
+                                                                    function handleStatusChange(selectElement) {
+                                                                        const selectedValue = selectElement.value;
+                                                                        const confirmText = selectedValue === "InActive" ? "block" : "unblock";
+
+                                                                        // Xác nhận từ người dùng
+                                                                        if (confirm(`Are you sure you want to ${confirmText} this trainer?`)) {
+                                                                            selectElement.form.submit();
+                                                                        } else {
+                                                                            // Nếu người dùng hủy, đặt lại giá trị ban đầu (mặc định là "")
+                                                                            selectElement.value = "";
+                                                                        }
+                                                                    }
+                                                                </script>
+
+
+                                                                <button type="button" class="btn btn-danger btn-sm delete-btn" data-id="@newTrainers[i].ID" data-name="@newTrainers[i].Name" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Pagination for New Trainers -->
+                                <nav aria-label="Page navigation" class="mt-4">
+                                    <ul class="pagination justify-content-center">
+                                        <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                                            <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                               href="@Url.Action("IndexTrainer", "Dashboard", new { page = ViewBag.CurrentPage - 1 })">
+                                                « Prev
+                                            </a>
+                                        </li>
+                                        @if (startPage > 1)
+                                        {
+                                            <li class="page-item">
+                                                <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                                   href="@Url.Action("IndexTrainer", "Dashboard", new { page = 1 })">1</a>
+                                            </li>
+                                            @if (startPage > 2)
+                                            {
+                                                <li class="page-item disabled">
+                                                    <span class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1">...</span>
+                                                </li>
+                                            }
+                                        }
+                                        @for (int i = startPage; i <= endPage; i++)
+                                        {
+                                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                                <a class="page-link rounded-pill px-3 mx-1 @(i == ViewBag.CurrentPage ? "bg-primary text-white border-0" : "bg-dark text-white border-0")"
+                                                   href="@Url.Action("IndexTrainer", "Dashboard", new { page = i })">
+                                                    @i
+                                                </a>
+                                            </li>
+                                        }
+                                        @if (endPage < ViewBag.TotalPages)
+                                        {
+                                            @if (endPage < ViewBag.TotalPages - 1)
+                                            {
+                                                <li class="page-item disabled">
+                                                    <span class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1">...</span>
+                                                </li>
+                                            }
+                                            <li class="page-item">
+                                                <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                                   href="@Url.Action("IndexTrainer", "Dashboard", new { page = ViewBag.TotalPages })">@ViewBag.TotalPages</a>
+                                            </li>
+                                        }
+                                        <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                                            <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                               href="@Url.Action("IndexTrainer", "Dashboard", new { page = ViewBag.CurrentPage + 1 })">
+                                                Next »
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+
+                                <!-- Old Trainers Table -->
+                                <h6 class="mb-2 mt-5">List of Old Trainers (Before Last Week)</h6>
+                                <!-- Status filter buttons for Old Trainers -->
+                                <div class="mb-3">
+                                    <h6>Filter by Status:</h6>
+                                    <button class="btn btn-outline-primary filter-btn active" data-status="all" data-table="old">All</button>
+                                    <button class="btn btn-outline-primary filter-btn" data-status="Active" data-table="old">Active</button>
+                                    <button class="btn btn-outline-primary filter-btn" data-status="InActive" data-table="old">InActive</button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table text-white">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Full Name</th>
+                                                <th>Email</th>
+                                                <th>Phone</th>
+                                                <th>Date of Birth</th>
+                                                <th>Status</th>
+                                                <th style="padding-left:170px">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="trainer-table" data-table="old">
+                                            @if (!oldTrainers.Any())
+                                            {
+                                                <tr class="no-data">
+                                                    <td colspan="7" class="text-muted">No old trainers found.</td>
+                                                </tr>
+                                            }
+                                            else
+                                            {
+                                                @for (int i = 0; i < oldTrainers.Count; i++)
+                                                {
+                                                    <tr class="trainer-row" data-status="@oldTrainers[i].Status">
+                                                        <td>@((ViewBag.CurrentPage - 1) * 3 + i + 1)</td>
+                                                        <td>@oldTrainers[i].Name</td>
+                                                        <td>@oldTrainers[i].Mail</td>
+                                                        <td>@oldTrainers[i].Phone</td>
+                                                        <td>@(oldTrainers[i].Birthday?.ToString("dd/MM/yyyy") ?? "Not updated")</td>
+                                                        <td class="status">@oldTrainers[i].Status</td>
+                                                        <td>
+                                                            <div class="d-flex justify-content-center gap-2">
+                                                                <a asp-action="Details" asp-controller="Dashboard" asp-route-id="@oldTrainers[i].ID" class="btn btn-sm btn-outline-info" title="View Details">
+                                                                    <i class="bi bi-eye"></i>
+                                                                </a>
+                                                                <a style="display:none" asp-action="Edit" asp-controller="Trainers" asp-route-id="@oldTrainers[i].ID" class="btn btn-sm btn-outline-info" title="Edit">
+                                                                    Edit
+                                                                </a>
+                                                                <form asp-action="ChangeStatus" method="post" class="d-inline mb-0">
+                                                                    @Html.AntiForgeryToken()
+                                                                    <input type="hidden" name="id" value="@oldTrainers[i].ID" />
+                                                                    <select style="background-color:aqua"
+                                                                            name="status"
+                                                                            class="form-select form-select-sm w-auto text-dark custom-select status-select">
+                                                                        <option style="color:white" disabled selected value="">Change</option>
+                                                                        @if (oldTrainers[i].Status == "Active")
+                                                                        {
+                                                                            <option style="color:white" value="InActive">Block</option>
+                                                                        }
+                                                                        else if (oldTrainers[i].Status == "InActive")
+                                                                        {
+                                                                            <option style="color:white" value="Active">Active</option>
+                                                                        }
+                                                                    </select>
+
+                                                                </form>
+                                                                <button type="button" class="btn btn-danger btn-sm delete-btn" data-id="@oldTrainers[i].ID" data-name="@oldTrainers[i].Name" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">Delete</button>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Pagination for Old Trainers -->
+                                <nav aria-label="Page navigation" class="mt-4">
+                                    <ul class="pagination justify-content-center">
+                                        <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                                            <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                               href="@Url.Action("IndexTrainer", "Dashboard", new { page = ViewBag.CurrentPage - 1 })">
+                                                « Prev
+                                            </a>
+                                        </li>
+                                        @if (startPage > 1)
+                                        {
+                                            <li class="page-item">
+                                                <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                                   href="@Url.Action("IndexTrainer", "Dashboard", new { page = 1 })">1</a>
+                                            </li>
+                                            @if (startPage > 2)
+                                            {
+                                                <li class="page-item disabled">
+                                                    <span class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1">...</span>
+                                                </li>
+                                            }
+                                        }
+                                        @for (int i = startPage; i <= endPage; i++)
+                                        {
+                                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                                <a class="page-link rounded-pill px-3 mx-1 @(i == ViewBag.CurrentPage ? "bg-primary text-white border-0" : "bg-dark text-white border-0")"
+                                                   href="@Url.Action("IndexTrainer", "Dashboard", new { page = i })">
+                                                    @i
+                                                </a>
+                                            </li>
+                                        }
+                                        @if (endPage < ViewBag.TotalPages)
+                                        {
+                                            @if (endPage < ViewBag.TotalPages - 1)
+                                            {
+                                                <li class="page-item disabled">
+                                                    <span class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1">...</span>
+                                                </li>
+                                            }
+                                            <li class="page-item">
+                                                <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                                   href="@Url.Action("IndexTrainer", "Dashboard", new { page = ViewBag.TotalPages })">@ViewBag.TotalPages</a>
+                                            </li>
+                                        }
+                                        <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                                            <a class="page-link bg-dark text-white border-0 rounded-pill px-3 mx-1"
+                                               href="@Url.Action("IndexTrainer", "Dashboard", new { page = ViewBag.CurrentPage + 1 })">
+                                                Next »
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Table End -->
+            <!-- Modal xác nhận xóa -->
+            <div class="modal fade modal-confirm-delete" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="confirmDeleteModalLabel">Confirm Deletion</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to delete the trainer <strong id="trainer-name"></strong>?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <form asp-action="DeleteTrainer" asp-controller="Dashboard" method="post" id="deleteTrainerForm">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" id="deleteTrainerId" />
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>            <!-- Footer Start -->
+            <div class="container-fluid pt-4 px-4">
+                <div class="bg-secondary rounded-top p-4">
+                    <div class="row">
+                        <div class="col-12 col-sm-6 text-center text-sm-start">
+                            © <a href="#">Your Site Name</a>, All Right Reserved.
+                        </div>
+                        <div class="col-12 col-sm-6 text-center text-sm-end">
+                            Designed By <a href="https://htmlcodex.com">HTML Codex</a>
+                            <br>Distributed By: <a href="https://themewagon.com" target="_blank">ThemeWagon</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Footer End -->
+        </div>
+        <!-- Content End -->
+        <!-- Back to Top -->
+        <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/admin/lib/chart/chart.min.js"></script>
+    <script src="~/admin/lib/easing/easing.min.js"></script>
+    <script src="~/admin/lib/waypoints/waypoints.min.js"></script>
+    <script src="~/admin/lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/moment-timezone.min.js"></script>
+    <script src="~/admin/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
+
+    <!-- Template Javascript -->
+    <script src="~/admin/js/main.js"></script>
+
+    @section Scripts {
+        <script>
+            // Xử lý xác nhận xóa trainer bằng modal
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const trainerId = this.dataset.id;
+                    const trainerName = this.dataset.name;
+                    document.getElementById('trainer-name').textContent = trainerName;
+                    document.getElementById('deleteTrainerId').value = trainerId;
+                });
+            });
+
+            // Xử lý lọc trạng thái (chỉ áp dụng khi không tìm kiếm)
+            @if (string.IsNullOrWhiteSpace(ViewBag.SearchName))
+            {
+                <text>
+                    document.querySelectorAll('.filter-btn').forEach(button => {
+                        button.addEventListener('click', function () {
+                            const { status, table: tableType } = this.dataset;
+
+                            // Cập nhật trạng thái active cho nút
+                            document.querySelectorAll(`.filter-btn[data-table="${tableType}"]`).forEach(btn => btn.classList.remove('active'));
+                            this.classList.add('active');
+
+                            // Lọc bảng
+                            const tableBody = document.querySelector(`.trainer-table[data-table="${tableType}"]`);
+                            const rows = tableBody.querySelectorAll('.trainer-row');
+                            const noDataRow = tableBody.querySelector('.no-data');
+
+                            let hasVisibleRows = false;
+                            rows.forEach(row => {
+                                const rowStatus = row.dataset.status;
+                                const isVisible = status === 'all' || rowStatus === status;
+                                row.style.display = isVisible ? '' : 'none';
+                                if (isVisible) hasVisibleRows = true;
+                            });
+
+                            if (noDataRow) {
+                                noDataRow.style.display = hasVisibleRows ? 'none' : '';
+                            }
+                        });
+                    });
+                </text>
+            }
+                
+            // Áp dụng cho tất cả dropdown có class 'status-select'
+            document.querySelectorAll('.status-select').forEach(select => {
+                select.addEventListener('change', function () {
+                    const selectedValue = this.value;
+                    const confirmText = selectedValue === 'InActive' ? 'block' : 'unblock';
+
+                    const isConfirmed = confirm(`Are you sure you want to ${confirmText} this trainer?`);
+                    if (isConfirmed) {
+                        // Submit form chứa dropdown này
+                        this.form.submit();
+                    } else {
+                        // Trả dropdown về lại option đầu tiên (Change)
+                        this.selectedIndex = 0;
+                    }
+                });
+            });
+        
+
+
+        </script>
+    }
+
+
+</body>
+</html>
